@@ -90,6 +90,87 @@ rules_version = '2';
 //   - createdAt: timestamp (optional, immutable) - Creation timestamp
 //   - updatedAt: timestamp (optional) - Last update timestamp
 //
+// Collection: visitorLogs
+// Document ID: auto-generated ID
+// Description: Consented visitor telemetry (IP, coarse geo, browser/device metadata).
+// Fields:
+//   - sessionId: string (required, 8-100 chars) - Client session identifier
+//   - path: string (required, 1-500 chars) - Visited page path
+//   - ip: string (required, 3-64 chars) - Visitor IP address
+//   - ipVersion: string (optional, 0-16 chars) - IP version (e.g. IPv4, IPv6)
+//   - continent: string (optional, 0-64 chars) - Continent name
+//   - country: string (optional, 0-100 chars) - Country name
+//   - countryCode: string (optional, 0-16 chars) - ISO country code
+//   - region: string (optional, 0-120 chars) - Region / state / province
+//   - city: string (optional, 0-120 chars) - City name
+//   - ipTimezone: string (optional, 0-100 chars) - IP geolocation IANA timezone
+//   - isp: string (optional, 0-200 chars) - Internet service provider
+//   - ispOrg: string (optional, 0-200 chars) - ISP organization name
+//   - ispDomain: string (optional, 0-150 chars) - ISP domain name
+//   - asn: string (optional, 0-64 chars) - Autonomous system number
+//   - approxLat: number (optional, -90 to 90) - Approximate IP geolocation latitude
+//   - approxLng: number (optional, -180 to 180) - Approximate IP geolocation longitude
+//   - deviceCategory: string (optional, 0-20 chars) - Device category (desktop, mobile, tablet, tv)
+//   - userAgent: string (required, 1-1000 chars) - Browser user-agent string
+//   - platform: string (optional, 0-120 chars) - OS / platform string
+//   - osVersion: string (optional, 0-64 chars) - Operating system version
+//   - deviceModel: string (optional, 0-120 chars) - Device model identifier
+//   - cpuArch: string (optional, 0-40 chars) - CPU architecture
+//   - bitness: string (optional, 0-16 chars) - CPU bitness
+//   - browserBrands: string (optional, 0-300 chars) - Browser brand and version hints
+//   - gpuVendor: string (optional, 0-120 chars) - WebGL GPU vendor string
+//   - gpuRenderer: string (optional, 0-200 chars) - WebGL GPU renderer string
+//   - osColorScheme: string (optional, 0-20 chars) - OS preferred color scheme
+//   - prefersReducedMotion: bool (optional) - Whether user prefers reduced motion
+//   - hdrSupported: bool (optional) - Whether display supports HDR (dynamic-range: high)
+//   - colorGamut: string (optional, 0-20 chars) - Display color gamut (srgb, p3, rec2020)
+//   - hoverCapable: bool (optional) - Whether primary input supports hover
+//   - pointerType: string (optional, 0-20 chars) - Primary pointer accuracy (fine, coarse, none)
+//   - displayMode: string (optional, 0-30 chars) - App display mode (browser, standalone, fullscreen)
+//   - language: string (optional, 0-32 chars) - Primary browser language
+//   - languages: list (optional, max 15 items) - Preferred browser languages
+//   - timezone: string (optional, 0-100 chars) - IANA timezone identifier
+//   - timezoneOffsetMin: number (optional, -900 to 900) - UTC offset in minutes
+//   - screenWidth: number (optional, 0-20000) - Screen width in pixels
+//   - screenHeight: number (optional, 0-20000) - Screen height in pixels
+//   - availWidth: number (optional, 0-20000) - Available screen width in pixels
+//   - availHeight: number (optional, 0-20000) - Available screen height in pixels
+//   - viewportWidth: number (optional, 0-20000) - Viewport width in pixels
+//   - viewportHeight: number (optional, 0-20000) - Viewport height in pixels
+//   - pixelRatio: number (optional, 0-16) - Device pixel ratio
+//   - colorDepth: number (optional, 0-64) - Display color depth
+//   - orientation: string (optional, 0-40 chars) - Screen orientation
+//   - hardwareConcurrency: number (optional, 0-512) - Logical CPU cores
+//   - deviceMemoryGb: number (optional, 0-1024) - Approximate device RAM in GB
+//   - maxTouchPoints: number (optional, 0-64) - Maximum simultaneous touch points
+//   - isTouchDevice: bool (optional) - Whether device supports touch input
+//   - connectionType: string (optional, 0-32 chars) - Effective network connection type
+//   - downlinkMbps: number (optional, 0-100000) - Estimated downlink speed in Mbps
+//   - rttMs: number (optional, 0-60000) - Estimated round-trip time in ms
+//   - saveData: bool (optional) - Data-saver mode preference
+//   - storageQuotaMb: number (optional, 0-100000000) - Estimated browser storage quota in MB
+//   - storageUsageMb: number (optional, 0-100000000) - Estimated browser storage usage in MB
+//   - batteryLevelPct: number (optional, 0-100) - Battery charge percentage
+//   - batteryCharging: bool (optional) - Whether device battery is charging
+//   - pdfViewerEnabled: bool (optional) - Whether browser built-in PDF viewer is enabled
+//   - isAutomatedBot: bool (optional) - Whether navigator.webdriver indicates automation
+//   - historyLength: number (optional, 0-10000) - Browser session history entry count
+//   - ttfbMs: number (optional, 0-600000) - Navigation Time to First Byte in ms
+//   - pageLoadMs: number (optional, 0-600000) - Navigation page load duration in ms
+//   - visitCount: number (optional, 1-1000000) - Returning visitor counter from localStorage
+//   - firstVisitedAt: string (optional, 0-64 chars) - ISO timestamp of first recorded visit
+//   - referrer: string (optional, 0-1000 chars) - Referring URL
+//   - utmSource: string (optional, 0-150 chars) - UTM source parameter
+//   - utmMedium: string (optional, 0-150 chars) - UTM medium parameter
+//   - utmCampaign: string (optional, 0-150 chars) - UTM campaign parameter
+//   - appLang: string (optional, 0-10 chars) - Active application UI language
+//   - appTheme: string (optional, 0-20 chars) - Active application UI theme
+//   - cookiesEnabled: bool (optional) - Whether browser cookies are enabled
+//   - doNotTrack: string (optional, 0-16 chars) - Browser Do Not Track setting
+//   - consentGranted: bool (required, must be true) - Explicit visitor consent flag
+//   - source: string (optional, 0-40 chars) - Telemetry collection source
+//   - visitedAt: timestamp (required, <= request.time + 1m) - Visit timestamp
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -164,6 +245,20 @@ service cloud.firestore {
              (request.resource.data[field] is string &&
               request.resource.data[field].size() <= 1000 &&
               (request.resource.data[field].matches("^https?://.*") || request.resource.data[field] == "#"));
+    }
+
+    // Validate an optional numeric field: if present, must be number and within bounds
+    function isValidOptionalNumber(field, minVal, maxVal) {
+      return !(field in request.resource.data) ||
+             (request.resource.data[field] is number &&
+              request.resource.data[field] >= minVal &&
+              request.resource.data[field] <= maxVal);
+    }
+
+    // Validate an optional boolean field: if present, must be bool
+    function isValidOptionalBool(field) {
+      return !(field in request.resource.data) ||
+             request.resource.data[field] is bool;
     }
 
     // ===============================================================
@@ -295,6 +390,110 @@ service cloud.firestore {
       (!('updatedAt' in data) || (data.updatedAt is timestamp && data.updatedAt <= request.time + duration.value(1, 'm')));
     }
 
+    // Domain validator for consented visitor telemetry logs (used in create and update)
+    function isValidVisitorLog() {
+      let data = request.resource.data;
+      return hasOnlyAllowedFields([
+        'sessionId', 'path', 'ip', 'ipVersion', 'continent', 'country', 'countryCode',
+        'region', 'city', 'ipTimezone', 'isp', 'ispOrg', 'ispDomain', 'asn',
+        'approxLat', 'approxLng', 'deviceCategory', 'userAgent',
+        'platform', 'osVersion', 'deviceModel', 'cpuArch', 'bitness',
+        'browserBrands', 'gpuVendor', 'gpuRenderer', 'osColorScheme',
+        'prefersReducedMotion', 'hdrSupported', 'colorGamut', 'hoverCapable',
+        'pointerType', 'displayMode', 'language', 'languages', 'timezone', 'timezoneOffsetMin',
+        'screenWidth', 'screenHeight', 'availWidth', 'availHeight',
+        'viewportWidth', 'viewportHeight', 'pixelRatio', 'colorDepth',
+        'orientation', 'hardwareConcurrency', 'deviceMemoryGb', 'maxTouchPoints',
+        'isTouchDevice', 'connectionType', 'downlinkMbps', 'rttMs', 'saveData',
+        'storageQuotaMb', 'storageUsageMb', 'batteryLevelPct', 'batteryCharging',
+        'pdfViewerEnabled', 'isAutomatedBot', 'historyLength', 'ttfbMs', 'pageLoadMs',
+        'visitCount', 'firstVisitedAt', 'referrer', 'utmSource', 'utmMedium',
+        'utmCampaign', 'appLang', 'appTheme', 'cookiesEnabled', 'doNotTrack',
+        'consentGranted', 'source', 'visitedAt'
+      ]) &&
+      hasRequiredFields([
+        'sessionId', 'path', 'ip', 'userAgent', 'consentGranted', 'visitedAt'
+      ]) &&
+      data.consentGranted is bool &&
+      data.consentGranted == true &&
+      isValidString('sessionId', 8, 100) &&
+      isValidString('path', 1, 500) &&
+      isValidString('ip', 3, 64) &&
+      isValidString('userAgent', 1, 1000) &&
+      data.visitedAt is timestamp &&
+      data.visitedAt <= request.time + duration.value(1, 'm') &&
+      isValidOptionalString('ipVersion', 0, 16) &&
+      isValidOptionalString('continent', 0, 64) &&
+      isValidOptionalString('country', 0, 100) &&
+      isValidOptionalString('countryCode', 0, 16) &&
+      isValidOptionalString('region', 0, 120) &&
+      isValidOptionalString('city', 0, 120) &&
+      isValidOptionalString('ipTimezone', 0, 100) &&
+      isValidOptionalString('isp', 0, 200) &&
+      isValidOptionalString('ispOrg', 0, 200) &&
+      isValidOptionalString('ispDomain', 0, 150) &&
+      isValidOptionalString('asn', 0, 64) &&
+      isValidOptionalNumber('approxLat', -90, 90) &&
+      isValidOptionalNumber('approxLng', -180, 180) &&
+      isValidOptionalString('deviceCategory', 0, 20) &&
+      isValidOptionalString('platform', 0, 120) &&
+      isValidOptionalString('osVersion', 0, 64) &&
+      isValidOptionalString('deviceModel', 0, 120) &&
+      isValidOptionalString('cpuArch', 0, 40) &&
+      isValidOptionalString('bitness', 0, 16) &&
+      isValidOptionalString('browserBrands', 0, 300) &&
+      isValidOptionalString('gpuVendor', 0, 120) &&
+      isValidOptionalString('gpuRenderer', 0, 200) &&
+      isValidOptionalString('osColorScheme', 0, 20) &&
+      isValidOptionalBool('prefersReducedMotion') &&
+      isValidOptionalBool('hdrSupported') &&
+      isValidOptionalString('colorGamut', 0, 20) &&
+      isValidOptionalBool('hoverCapable') &&
+      isValidOptionalString('pointerType', 0, 20) &&
+      isValidOptionalString('displayMode', 0, 30) &&
+      isValidOptionalString('language', 0, 32) &&
+      (!('languages' in data) || (data.languages is list && data.languages.size() <= 15)) &&
+      isValidOptionalString('timezone', 0, 100) &&
+      isValidOptionalNumber('timezoneOffsetMin', -900, 900) &&
+      isValidOptionalNumber('screenWidth', 0, 20000) &&
+      isValidOptionalNumber('screenHeight', 0, 20000) &&
+      isValidOptionalNumber('availWidth', 0, 20000) &&
+      isValidOptionalNumber('availHeight', 0, 20000) &&
+      isValidOptionalNumber('viewportWidth', 0, 20000) &&
+      isValidOptionalNumber('viewportHeight', 0, 20000) &&
+      isValidOptionalNumber('pixelRatio', 0, 16) &&
+      isValidOptionalNumber('colorDepth', 0, 64) &&
+      isValidOptionalString('orientation', 0, 40) &&
+      isValidOptionalNumber('hardwareConcurrency', 0, 512) &&
+      isValidOptionalNumber('deviceMemoryGb', 0, 1024) &&
+      isValidOptionalNumber('maxTouchPoints', 0, 64) &&
+      isValidOptionalBool('isTouchDevice') &&
+      isValidOptionalString('connectionType', 0, 32) &&
+      isValidOptionalNumber('downlinkMbps', 0, 100000) &&
+      isValidOptionalNumber('rttMs', 0, 60000) &&
+      isValidOptionalBool('saveData') &&
+      isValidOptionalNumber('storageQuotaMb', 0, 100000000) &&
+      isValidOptionalNumber('storageUsageMb', 0, 100000000) &&
+      isValidOptionalNumber('batteryLevelPct', 0, 100) &&
+      isValidOptionalBool('batteryCharging') &&
+      isValidOptionalBool('pdfViewerEnabled') &&
+      isValidOptionalBool('isAutomatedBot') &&
+      isValidOptionalNumber('historyLength', 0, 10000) &&
+      isValidOptionalNumber('ttfbMs', 0, 600000) &&
+      isValidOptionalNumber('pageLoadMs', 0, 600000) &&
+      isValidOptionalNumber('visitCount', 1, 1000000) &&
+      isValidOptionalString('firstVisitedAt', 0, 64) &&
+      isValidOptionalString('referrer', 0, 1000) &&
+      isValidOptionalString('utmSource', 0, 150) &&
+      isValidOptionalString('utmMedium', 0, 150) &&
+      isValidOptionalString('utmCampaign', 0, 150) &&
+      isValidOptionalString('appLang', 0, 10) &&
+      isValidOptionalString('appTheme', 0, 20) &&
+      isValidOptionalBool('cookiesEnabled') &&
+      isValidOptionalString('doNotTrack', 0, 16) &&
+      isValidOptionalString('source', 0, 40);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -374,6 +573,20 @@ service cloud.firestore {
     // 4. Admin Management Collection (if used for admin directory / audit logs)
     match /admins/{adminId} {
       allow read, write: if isAdmin();
+    }
+
+    // 5. Visitor Logs Collection (Consented Telemetry)
+    // Visitors can submit consented telemetry logs. All reads, updates, and deletions
+    // are strictly restricted to authenticated club administrators to protect IP/PII.
+    match /visitorLogs/{logId} {
+      // Only authenticated admins can read or delete raw IP and visitor telemetry
+      allow read, delete: if isAdmin();
+
+      // Visitors can create a telemetry log only with explicit consent and valid schema
+      allow create: if isValidVisitorLog();
+
+      // Only authenticated admins can update logs, preserving strict schema validation
+      allow update: if isAdmin() && isValidVisitorLog();
     }
   }
 }

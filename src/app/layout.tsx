@@ -7,6 +7,7 @@ import { LangProvider } from "@/context/LangContext";
 import { MainWrapper } from "@/components/common/MainWrapper";
 import { FormPreloader } from "@/components/common/FormPreloader";
 import { ServiceWorkerRegister } from "@/components/common/ServiceWorkerRegister";
+import { VisitorTracker } from "@/components/common/VisitorTracker";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
@@ -156,6 +157,8 @@ export default function RootLayout({
             <FormPreloader />
             {/* Bộ tăng tốc Service Worker lưu cache cục bộ thiết bị 0ms cho 1000+ VU */}
             <ServiceWorkerRegister />
+            {/* Thống kê truy cập & lưu nhật ký kỹ thuật (tuân thủ đồng ý người dùng) */}
+            <VisitorTracker />
           </LangProvider>
         </ThemeProvider>
       </body>
