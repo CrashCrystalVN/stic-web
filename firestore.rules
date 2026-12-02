@@ -192,7 +192,10 @@ service cloud.firestore {
       return isAuthenticated() && (
         request.auth.token.get('admin', false) == true ||
         request.auth.token.get('role', '') == 'admin' ||
-        (request.auth.token.get('email', '') == 'clbstic@gmail.com' && request.auth.token.get('email_verified', false) == true)
+        (
+          request.auth.token.get('email_verified', false) == true &&
+          request.auth.token.get('email', '') in ['clbstic@gmail.com', 'crashcrystalvn@gmail.com']
+        )
       );
     }
 

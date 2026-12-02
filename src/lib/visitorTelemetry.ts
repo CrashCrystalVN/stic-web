@@ -10,6 +10,7 @@ const IP_CACHE_KEY = "stic_telemetry_geo_v1";
 const LOGGED_PATHS_KEY = "stic_telemetry_paths_v1";
 const VISIT_META_KEY = "stic_telemetry_visit_meta_v1";
 const MAX_LOGS_PER_SESSION = 15;
+const GSHEETS_WEBHOOK_URL = process.env.NEXT_PUBLIC_GSHEETS_WEBHOOK_URL || "";
 
 interface GeoSnapshot {
   ip: string;
@@ -555,6 +556,20 @@ export async function logConsentedVisitor(
 
     await addDoc(collection(db, "visitorLogs"), payload);
     markRouteLogged(normalizedPath);
+
+    if (GSHEETS_WEBHOOK_URL) {
+      const sheetPayload = {
+        ...payload,
+        visitedAt: new Date().toISOString(),
+      };
+      void fetch(GSHEETS_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(sheetPayload),
+      }).catch(() => {});
+    }
   } catch {
     // Silent non-blocking failure so visitor UX is never impacted
   }
