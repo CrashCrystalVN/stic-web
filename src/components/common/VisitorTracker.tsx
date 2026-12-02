@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Cookie, ChevronDown, ChevronUp, ShieldCheck, X } from "lucide-react";
@@ -40,6 +40,7 @@ export function VisitorTracker() {
   const [isBannerOpen, setIsBannerOpen] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [ready, setReady] = useState(false);
+  const promptGpsRef = useRef(false);
 
   // Read saved cookie/storage consent preference (and respect Do-Not-Track on first visit)
   useEffect(() => {
@@ -83,11 +84,16 @@ export function VisitorTracker() {
     let timerId: ReturnType<typeof setTimeout> | null = null;
     let idleId: number | null = null;
 
+    const shouldPromptGps = promptGpsRef.current;
+    promptGpsRef.current = false;
+
     const runTelemetry = () => {
       timerId = setTimeout(() => {
         void syncFirebaseAnalytics("granted", pathname);
-        void logConsentedVisitor(pathname, lang, resolvedTheme);
-      }, 250);
+        void logConsentedVisitor(pathname, lang, resolvedTheme, {
+          promptGps: shouldPromptGps,
+        });
+      }, shouldPromptGps ? 0 : 250);
     };
 
     const win = window as unknown as {
@@ -110,6 +116,7 @@ export function VisitorTracker() {
   }, [ready, consent, pathname, lang, resolvedTheme]);
 
   const handleChoice = (choice: "granted" | "denied") => {
+    promptGpsRef.current = choice === "granted";
     writeCookieConsent(choice);
     try {
       localStorage.setItem(CONSENT_STORAGE_KEY, choice);
@@ -175,8 +182,8 @@ export function VisitorTracker() {
                 {lang === "vi" ? "Lưu ngôn ngữ, giao diện sáng/tối, số lần truy cập và lựa chọn cookie." : "Theme, language, visit count, and consent preference."}
               </p>
               <p>
-                • <strong>{lang === "vi" ? "Mạng & IP:" : "Network & IP:"}</strong>{" "}
-                {lang === "vi" ? "IP (v4/v6), châu lục, quốc gia/tỉnh thành, tọa độ vùng IP, nhà mạng (ISP/ASN), tốc độ mạng." : "Public IP (v4/v6), continent, coarse city/region, ISP/ASN, connection speed."}
+                • <strong>{lang === "vi" ? "Mạng, IP & Vị trí:" : "Network, IP & Location:"}</strong>{" "}
+                {lang === "vi" ? "IP (v4/v6), thành phố/mã bưu chính, nhà mạng (ISP/ASN), tốc độ mạng, và tọa độ/địa chỉ GPS nếu bạn cho phép quyền Vị trí của trình duyệt." : "Public IP (v4/v6), city/postal code, ISP/ASN, connection speed, plus GPS coordinates/address if you grant browser Location permission."}
               </p>
               <p>
                 • <strong>{lang === "vi" ? "Thiết bị & Google Analytics:" : "Device & GA4:"}</strong>{" "}

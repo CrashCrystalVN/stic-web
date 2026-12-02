@@ -24,11 +24,13 @@ import {
   Copy,
   Database,
   Download,
+  ExternalLink,
   FileSpreadsheet,
   Globe,
   Laptop,
   LogIn,
   LogOut,
+  MapPin,
   RefreshCw,
   Search,
   ShieldAlert,
@@ -50,6 +52,12 @@ const VISITOR_PRIORITY_COLUMNS = [
   "country",
   "region",
   "city",
+  "postalCode",
+  "locationSource",
+  "gpsAddress",
+  "gpsLat",
+  "gpsLng",
+  "gpsAccuracyMeters",
   "isp",
   "asn",
   "approxLat",
@@ -773,15 +781,66 @@ export default function AdminPage() {
                               {asString(row.isp) || asString(row.asn) || "—"}
                             </div>
                           </td>
-                          <td className="py-3 px-4">
-                            <div className="text-slate-800 dark:text-slate-200 font-medium">
-                              {[asString(row.city), asString(row.country)]
-                                .filter(Boolean)
-                                .join(", ") || "—"}
-                            </div>
-                            <div className="text-[11px] text-slate-400">
-                              {asString(row.region)}
-                            </div>
+                          <td className="py-3 px-4 max-w-[260px]">
+                            {typeof row.gpsLat === "number" &&
+                            typeof row.gpsLng === "number" ? (
+                              <div className="space-y-0.5">
+                                <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                                  <MapPin className="w-3 h-3" />
+                                  GPS
+                                  {typeof row.gpsAccuracyMeters === "number"
+                                    ? ` ±${row.gpsAccuracyMeters}m`
+                                    : ""}
+                                </div>
+                                <div className="text-slate-800 dark:text-slate-200 font-medium line-clamp-2">
+                                  {asString(row.gpsAddress) ||
+                                    [asString(row.city), asString(row.country)]
+                                      .filter(Boolean)
+                                      .join(", ") ||
+                                    `${row.gpsLat}, ${row.gpsLng}`}
+                                </div>
+                                <a
+                                  href={`https://www.google.com/maps?q=${row.gpsLat},${row.gpsLng}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                                >
+                                  <span>
+                                    {row.gpsLat}, {row.gpsLng}
+                                  </span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              </div>
+                            ) : (
+                              <div className="space-y-0.5">
+                                <div className="text-slate-800 dark:text-slate-200 font-medium">
+                                  {[
+                                    asString(row.city),
+                                    asString(row.region),
+                                    asString(row.country),
+                                  ]
+                                    .filter(Boolean)
+                                    .join(", ") || "—"}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                                  {asString(row.postalCode) && (
+                                    <span>ZIP {asString(row.postalCode)}</span>
+                                  )}
+                                  {typeof row.approxLat === "number" &&
+                                    typeof row.approxLng === "number" && (
+                                      <a
+                                        href={`https://www.google.com/maps?q=${row.approxLat},${row.approxLng}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline"
+                                      >
+                                        <span>Bản đồ IP (~)</span>
+                                        <ExternalLink className="w-3 h-3" />
+                                      </a>
+                                    )}
+                                </div>
+                              </div>
+                            )}
                           </td>
                           <td className="py-3 px-4">
                             <div className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">

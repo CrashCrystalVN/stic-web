@@ -7,6 +7,7 @@ export type TelemetryConsentState = "granted" | "denied" | "unset";
 export const CONSENT_STORAGE_KEY = "stic_telemetry_consent_v1";
 const SESSION_ID_KEY = "stic_telemetry_session_v1";
 const IP_CACHE_KEY = "stic_telemetry_geo_v1";
+const GPS_CACHE_KEY = "stic_telemetry_gps_v1";
 const LOGGED_PATHS_KEY = "stic_telemetry_paths_v1";
 const VISIT_META_KEY = "stic_telemetry_visit_meta_v1";
 const MAX_LOGS_PER_SESSION = 15;
@@ -20,6 +21,7 @@ interface GeoSnapshot {
   countryCode?: string;
   region?: string;
   city?: string;
+  postalCode?: string;
   ipTimezone?: string;
   isp?: string;
   ispOrg?: string;
@@ -27,6 +29,14 @@ interface GeoSnapshot {
   asn?: string;
   approxLat?: number;
   approxLng?: number;
+}
+
+interface PreciseGpsSnapshot {
+  gpsLat?: number;
+  gpsLng?: number;
+  gpsAccuracyMeters?: number;
+  gpsAddress?: string;
+  locationSource: "browser-gps" | "ip-approx";
 }
 
 interface BatteryManagerLike {
@@ -256,6 +266,7 @@ async function getVisitorGeo(): Promise<GeoSnapshot> {
           countryCode: clampStr(data.country_code, 16),
           region: clampStr(data.region, 120),
           city: clampStr(data.city, 120),
+          postalCode: clampStr(data.postal, 32),
           ipTimezone: clampStr(data.timezone?.id, 100),
           isp: clampStr(data.connection?.isp || data.connection?.org, 200),
           ispOrg: clampStr(data.connection?.org, 200),
@@ -268,6 +279,36 @@ async function getVisitorGeo(): Promise<GeoSnapshot> {
     }
   } catch {
     // fallback below
+  }
+
+  if (geo.ip === "unavailable" || !geo.city || !geo.postalCode) {
+    try {
+      const res = await fetchWithTimeout("https://ipapi.co/json/", 3500);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && !data.error && typeof data.ip === "string" && data.ip.length >= 3) {
+          geo = {
+            ip: geo.ip !== "unavailable" ? geo.ip : data.ip,
+            ipVersion: geo.ipVersion && geo.ipVersion !== "unknown" ? geo.ipVersion : detectIpVersion(data.ip),
+            continent: geo.continent || clampStr(data.continent_code, 64),
+            country: geo.country || clampStr(data.country_name, 100),
+            countryCode: geo.countryCode || clampStr(data.country_code, 16),
+            region: geo.region || clampStr(data.region, 120),
+            city: geo.city || clampStr(data.city, 120),
+            postalCode: geo.postalCode || clampStr(data.postal, 32),
+            ipTimezone: geo.ipTimezone || clampStr(data.timezone, 100),
+            isp: geo.isp || clampStr(data.org, 200),
+            ispOrg: geo.ispOrg || clampStr(data.org, 200),
+            ispDomain: geo.ispDomain,
+            asn: geo.asn || clampStr(data.asn, 64),
+            approxLat: geo.approxLat ?? clampNum(data.latitude, -90, 90),
+            approxLng: geo.approxLng ?? clampNum(data.longitude, -180, 180),
+          };
+        }
+      }
+    } catch {
+      // fallback below
+    }
   }
 
   if (geo.ip === "unavailable") {
@@ -296,6 +337,142 @@ async function getVisitorGeo(): Promise<GeoSnapshot> {
   }
 
   return geo;
+}
+
+async function reverseGeocodeCoords(lat: number, lng: number): Promise<string | undefined> {
+  try {
+    const nominatimUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=vi`;
+    const res = await fetchWithTimeout(nominatimUrl, 3500);
+    if (res.ok) {
+      const data = await res.json();
+      const addr = data?.address as Record<string, string> | undefined;
+      if (addr) {
+        const parts = [
+          addr.house_number && addr.road ? `${addr.house_number} ${addr.road}` : addr.road,
+          addr.suburb || addr.quarter || addr.neighbourhood || addr.village,
+          addr.city_district || addr.district || addr.county,
+          addr.city || addr.town || addr.state,
+          addr.country,
+        ].filter(Boolean);
+        const formatted = clampStr(parts.join(", "), 400);
+        if (formatted) return formatted;
+      }
+      const displayName = clampStr(data?.display_name, 400);
+      if (displayName) return displayName;
+    }
+  } catch {
+    // fallback below
+  }
+
+  try {
+    const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&localityLanguage=vi`;
+    const res = await fetchWithTimeout(bdcUrl, 3500);
+    if (res.ok) {
+      const data = await res.json();
+      const parts = [
+        data?.locality,
+        data?.city,
+        data?.principalSubdivision,
+        data?.countryName,
+      ].filter((v): v is string => typeof v === "string" && v.trim().length > 0);
+      if (parts.length > 0) {
+        return clampStr(Array.from(new Set(parts)).join(", "), 400);
+      }
+    }
+  } catch {
+    // reverse geocode unavailable
+  }
+
+  return undefined;
+}
+
+/**
+ * Optionally collects high-accuracy GPS/Wi-Fi coordinates & street-level address
+ * via the browser Geolocation API when user permission is granted.
+ */
+async function getPreciseGpsLocation(promptIfUnset: boolean): Promise<PreciseGpsSnapshot> {
+  try {
+    const cachedRaw = sessionStorage.getItem(GPS_CACHE_KEY);
+    if (cachedRaw) {
+      const cached = JSON.parse(cachedRaw) as PreciseGpsSnapshot;
+      if (cached?.locationSource === "browser-gps" && typeof cached.gpsLat === "number") {
+        return cached;
+      }
+      if (!promptIfUnset && cached?.locationSource === "ip-approx") {
+        return cached;
+      }
+    }
+  } catch {
+    // ignore storage error
+  }
+
+  if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+    return { locationSource: "ip-approx" };
+  }
+
+  let shouldQuery = promptIfUnset;
+  if (!shouldQuery && navigator.permissions && typeof navigator.permissions.query === "function") {
+    try {
+      const status = await navigator.permissions.query({ name: "geolocation" });
+      shouldQuery = status.state === "granted";
+    } catch {
+      shouldQuery = false;
+    }
+  }
+
+  if (!shouldQuery) {
+    return { locationSource: "ip-approx" };
+  }
+
+  const pos = await new Promise<GeolocationPosition | null>((resolve) => {
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (position) => resolve(position),
+        () => resolve(null),
+        {
+          enableHighAccuracy: true,
+          timeout: 8000,
+          maximumAge: 120000,
+        }
+      );
+    } catch {
+      resolve(null);
+    }
+  });
+
+  if (!pos) {
+    const fallback: PreciseGpsSnapshot = { locationSource: "ip-approx" };
+    try {
+      sessionStorage.setItem(GPS_CACHE_KEY, JSON.stringify(fallback));
+    } catch {
+      // ignore
+    }
+    return fallback;
+  }
+
+  const gpsLat = clampNum(Math.round(pos.coords.latitude * 1_000_000) / 1_000_000, -90, 90);
+  const gpsLng = clampNum(Math.round(pos.coords.longitude * 1_000_000) / 1_000_000, -180, 180);
+  const gpsAccuracyMeters = clampNum(Math.round(pos.coords.accuracy), 0, 1000000);
+  const gpsAddress =
+    typeof gpsLat === "number" && typeof gpsLng === "number"
+      ? await reverseGeocodeCoords(gpsLat, gpsLng)
+      : undefined;
+
+  const snapshot: PreciseGpsSnapshot = {
+    gpsLat,
+    gpsLng,
+    gpsAccuracyMeters,
+    gpsAddress,
+    locationSource: "browser-gps",
+  };
+
+  try {
+    sessionStorage.setItem(GPS_CACHE_KEY, JSON.stringify(snapshot));
+  } catch {
+    // ignore
+  }
+
+  return snapshot;
 }
 
 /**
@@ -360,7 +537,8 @@ function markRouteLogged(path: string): void {
 export async function logConsentedVisitor(
   path: string,
   appLang: string,
-  appTheme?: string
+  appTheme?: string,
+  options?: { promptGps?: boolean }
 ): Promise<void> {
   if (typeof window === "undefined") return;
 
@@ -370,7 +548,10 @@ export async function logConsentedVisitor(
   try {
     const nav = navigator as NavigatorWithExtras;
     const ua = clampStr(nav.userAgent, 1000) || "unknown";
-    const geo = await getVisitorGeo();
+    const [geo, preciseGps] = await Promise.all([
+      getVisitorGeo(),
+      getPreciseGpsLocation(Boolean(options?.promptGps)),
+    ]);
     const params = new URLSearchParams(window.location.search);
 
     const screenWidth = clampNum(window.screen?.width, 0, 20000);
@@ -484,6 +665,7 @@ export async function logConsentedVisitor(
       countryCode: geo.countryCode,
       region: geo.region,
       city: geo.city,
+      postalCode: geo.postalCode,
       ipTimezone: geo.ipTimezone,
       isp: geo.isp,
       ispOrg: geo.ispOrg,
@@ -491,6 +673,11 @@ export async function logConsentedVisitor(
       asn: geo.asn,
       approxLat: geo.approxLat,
       approxLng: geo.approxLng,
+      gpsLat: preciseGps.gpsLat,
+      gpsLng: preciseGps.gpsLng,
+      gpsAccuracyMeters: preciseGps.gpsAccuracyMeters,
+      gpsAddress: preciseGps.gpsAddress,
+      locationSource: preciseGps.locationSource,
       platform: clampStr(nav.platform || nav.userAgentData?.platform, 120),
       osVersion,
       deviceModel,
