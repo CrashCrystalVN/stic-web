@@ -92,8 +92,8 @@ export function TeamsSection() {
             return (
               <motion.div
                 key={team.id}
-                initial={{ y: 26 }}
-                whileInView={{ y: 0 }}
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ delay: index * 0.08, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -4 }}

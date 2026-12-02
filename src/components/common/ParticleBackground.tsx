@@ -114,7 +114,6 @@ export function ParticleBackground({ className = "" }: { className?: string }) {
 
     let animationFrameId: number | null = null;
     let resizeTimeoutId: ReturnType<typeof setTimeout> | null = null;
-    let pauseTimerId: ReturnType<typeof setTimeout> | null = null;
     let lastFrameTime = 0;
     let isPaused = document.hidden;
 
@@ -168,15 +167,6 @@ export function ParticleBackground({ className = "" }: { className?: string }) {
         return;
       }
 
-      if (document.documentElement.classList.contains("swarm-rebuilding")) {
-        lastFrameTime = 0;
-        pauseTimerId = setTimeout(() => {
-          pauseTimerId = null;
-          if (!isPaused) animationFrameId = requestAnimationFrame(animate);
-        }, 250);
-        return;
-      }
-
       if (lastFrameTime !== 0 && timestamp - lastFrameTime < FRAME_INTERVAL_MS) {
         animationFrameId = requestAnimationFrame(animate);
         return;
@@ -226,10 +216,6 @@ export function ParticleBackground({ className = "" }: { className?: string }) {
     const handleVisibilityChange = () => {
       if (document.hidden) {
         isPaused = true;
-        if (pauseTimerId) {
-          clearTimeout(pauseTimerId);
-          pauseTimerId = null;
-        }
         if (animationFrameId !== null) {
           cancelAnimationFrame(animationFrameId);
           animationFrameId = null;
@@ -237,10 +223,6 @@ export function ParticleBackground({ className = "" }: { className?: string }) {
       } else {
         isPaused = false;
         lastFrameTime = 0;
-        if (pauseTimerId) {
-          clearTimeout(pauseTimerId);
-          pauseTimerId = null;
-        }
         if (animationFrameId === null) {
           animationFrameId = requestAnimationFrame(animate);
         }
@@ -256,7 +238,6 @@ export function ParticleBackground({ className = "" }: { className?: string }) {
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (resizeTimeoutId) clearTimeout(resizeTimeoutId);
-      if (pauseTimerId) clearTimeout(pauseTimerId);
       if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
     };
   }, []);

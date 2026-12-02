@@ -428,11 +428,6 @@ body {
     inset 0 1px 1px rgba(255, 255, 255, 0.18);
 }
 
-/* Maintain predictable DOM layout geometry for Swarm Rebuild & Chrome extensions */
-.section-cv-auto {
-  contain: layout style;
-}
-
 /* ========================================================
    DUAL EXPERIENCE: LIGHTWEIGHT MOBILE VERSION (< 768px)
    Strips GPU backdrop-blur passes on mobile devices
@@ -545,89 +540,5 @@ body {
 .modern-prism-sweep {
   animation: modern-prism-sweep 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
-}
-
-/* ========================================================
-   NATIVE SWARM REBUILD ENGINE (Zero-Reflow GPU Compositor Locks)
-   ======================================================== */
-html.swarm-rebuilding,
-html.swarm-live {
-  scroll-behavior: auto !important;
-}
-
-/* Pre-hydration lock prevents flash of unbuilt page before Swarm tags elements */
-html.swarm-booting #stic-swarm-root {
-  opacity: 0 !important;
-}
-
-/* Render CAD blueprint grid directly on body background (avoids z-20 full-screen alpha composite layer) */
-html.swarm-rebuilding body {
-  background-image:
-    linear-gradient(to right, rgba(37, 99, 235, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 99, 235, 0.09) 1px, transparent 1px),
-    linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px) !important;
-  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px !important;
-  background-attachment: fixed !important;
-}
-
-/* Lock Framer Motion whileInView transforms on major sections during rebuild for accurate layout flow & 120fps */
-html.swarm-rebuilding section {
-  transform: none !important;
-}
-
-html.swarm-rebuilding .modern-glitch-layer,
-html.swarm-rebuilding .modern-prism-sweep {
-  display: none !important;
-  animation: none !important;
-}
-
-/* Suspend heavy backdrop blur while swarm cursors animate continuously */
-html.swarm-rebuilding .liquid-glass,
-html.swarm-rebuilding .liquid-glass-pill,
-html.swarm-rebuilding [class*="backdrop-blur"] {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-
-html.swarm-rebuilding [data-swarm-wiped="pending"] {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  transition: none !important;
-}
-
-html.swarm-rebuilding [data-swarm-wiped="media-wiped"] {
-  opacity: 0 !important;
-  clip-path: inset(0 0 100% 0);
-  pointer-events: none !important;
-  transition: none !important;
-}
-
-html.swarm-rebuilding [data-swarm-wiped="media-sweep"] {
-  opacity: 1 !important;
-  pointer-events: none !important;
-  will-change: clip-path, opacity;
-}
-
-html.swarm-rebuilding [data-swarm-wiped="done"],
-html.swarm-live [data-swarm-wiped="done"] {
-  opacity: 1 !important;
-  clip-path: none !important;
-  will-change: auto;
-}
-
-@keyframes lab-eq-pulse {
-  0%, 100% {
-    transform: scaleY(var(--eq-min, 0.25));
-  }
-  50% {
-    transform: scaleY(var(--eq-max, 0.85));
-  }
-}
-
-.lab-eq-bar {
-  transform-origin: bottom center;
-  will-change: transform;
-  animation: lab-eq-pulse 1.6s ease-in-out infinite;
 }
 

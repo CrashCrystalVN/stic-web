@@ -68,8 +68,8 @@ export function GlitchLeaderCard({ leader, index }: GlitchLeaderCardProps) {
   return (
     <motion.div
       ref={cardRef}
-      initial={{ y: 28 }}
-      whileInView={{ y: 0 }}
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.18 }}
       transition={{ duration: 0.85, delay: index * 0.15, ease: [0.22, 1, 0.36, 1] }}
       onMouseEnter={handleMouseEnter}

@@ -528,7 +528,7 @@ function collectPageBuildTasks(
             el.classList.contains("liquid-glass") ||
             el.classList.contains("accent-glow") ||
             (hasSurfaceStyle &&
-              rect.width >= 100 &&
+              rect.width >= 80 &&
               rect.width <= 760 &&
               rect.height >= 54 &&
               rect.height <= 680 &&

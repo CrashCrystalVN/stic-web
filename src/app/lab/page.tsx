@@ -29,8 +29,16 @@ import {
   Keyboard
 } from "lucide-react";
 import { useLang } from "@/context/LangContext";
-import { useSwarm } from "@/components/swarm/NativeSwarmProvider";
+import { NativeSwarmProvider, useSwarm } from "@/components/swarm/NativeSwarmProvider";
 import { swarmAudio } from "@/lib/swarmAudio";
+import "./lab-swarm.css";
+import { HeroSection } from "@/components/sections/HeroSection";
+import { AboutSection } from "@/components/sections/AboutSection";
+import { StatsSection } from "@/components/sections/StatsSection";
+import { TeamsSection } from "@/components/sections/TeamsSection";
+import { ProjectsSection } from "@/components/sections/ProjectsSection";
+import { EventsSection } from "@/components/sections/EventsSection";
+import { cn } from "@/lib/utils";
 
 // ── Types ─────────────────────────────────────────────────────────────
 type CursorMode =
@@ -323,8 +331,9 @@ function MagneticButton({
 }
 
 // ── Main Animation Lab Page ──────────────────────────────────────────
-export default function AnimationLabPage() {
+function AnimationLabContent() {
   const { lang } = useLang();
+  const [viewMode, setViewMode] = useState<"homepage" | "playground">("homepage");
 
   // State controls (Swarm Flock cursor active immediately on /lab)
   const [cursorMode, setCursorMode] = useState<CursorMode>("swarm-flock");
@@ -336,12 +345,13 @@ export default function AnimationLabPage() {
   const [isHoveringClickable, setIsHoveringClickable] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Global Native Swarm Context (drives Swarm Rebuild + Flock across the entire site)
+  // Global Native Swarm Context (drives Swarm Rebuild + Flock exclusively on /lab)
   const {
     phase: swarmPhase,
     speed: swarmSpeed,
     tourMode: swarmTour,
     soundEnabled: swarmSound,
+    setPhase: setSwarmPhase,
     setSpeed: setSwarmSpeed,
     setTourMode: setSwarmTour,
     setSoundEnabled: setSwarmSound,
@@ -623,27 +633,78 @@ window.addEventListener("mousemove", (e) => {
         document.body
       )}
 
-      {/* ── BACKGROUND AMBIENCE ── */}
+      {/* ── LAB FLOATING MODE SWITCHER: SWARM HOMEPAGE VS PLAYGROUND ── */}
       <div
         data-swarm-ignore="true"
-        className={`fixed inset-0 pointer-events-none z-0 transition-opacity duration-300 ${
-          swarmPhase === "building" ? "opacity-25" : "opacity-100"
-        }`}
+        className="fixed top-20 sm:top-24 left-1/2 -translate-x-1/2 z-40 select-none px-3 pointer-events-auto"
       >
-        <div
-          className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[760px] h-[760px] rounded-full opacity-75"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(6,182,212,0.12) 0%, rgba(37,99,235,0.09) 42%, rgba(79,70,229,0) 72%)",
-          }}
-        />
-        <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
+        <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-slate-950/90 dark:bg-[#0c121e]/95 border border-cyan-500/40 shadow-2xl backdrop-blur-xl">
+          <button
+            onClick={() => {
+              setViewMode("homepage");
+              setTimeout(() => launchRebuild({ scrollTop: true }), 20);
+            }}
+            className={cn(
+              "inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-bold font-mono transition-all cursor-pointer",
+              viewMode === "homepage"
+                ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md shadow-blue-500/25"
+                : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
+            )}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-cyan-300 animate-pulse" />
+            <span>Swarm Homepage</span>
+            <span className="hidden sm:inline text-[10px] opacity-75 font-normal">(Default)</span>
+          </button>
+          <button
+            onClick={() => {
+              setSwarmPhase("idle");
+              setViewMode("playground");
+            }}
+            className={cn(
+              "inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-bold font-mono transition-all cursor-pointer",
+              viewMode === "playground"
+                ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/25"
+                : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
+            )}
+          >
+            <Sliders className="w-3.5 h-3.5 text-purple-300" />
+            <span>Motion Lab Playground</span>
+          </button>
+        </div>
       </div>
 
-      <div
-        data-swarm-root
-        className="relative z-10 pt-28 pb-24 px-4 sm:px-6 max-w-7xl mx-auto"
-      >
+      {viewMode === "homepage" ? (
+        <div className="flex flex-col min-h-screen">
+          <HeroSection />
+          <AboutSection />
+          <StatsSection />
+          <TeamsSection />
+          <ProjectsSection />
+          <EventsSection />
+        </div>
+      ) : (
+        <>
+          {/* ── BACKGROUND AMBIENCE ── */}
+          <div
+            data-swarm-ignore="true"
+            className={`fixed inset-0 pointer-events-none z-0 transition-opacity duration-300 ${
+              swarmPhase === "building" ? "opacity-25" : "opacity-100"
+            }`}
+          >
+            <div
+              className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[760px] h-[760px] rounded-full opacity-75"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(6,182,212,0.12) 0%, rgba(37,99,235,0.09) 42%, rgba(79,70,229,0) 72%)",
+              }}
+            />
+            <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
+          </div>
+
+          <div
+            data-swarm-root
+            className="relative z-10 pt-28 pb-24 px-4 sm:px-6 max-w-7xl mx-auto"
+          >
         {/* Top Breadcrumb & Return to Main */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <Link
@@ -1268,6 +1329,16 @@ window.addEventListener("mousemove", (e) => {
           </pre>
         </section>
       </div>
+      </>
+      )}
     </div>
+  );
+}
+
+export default function AnimationLabPage() {
+  return (
+    <NativeSwarmProvider>
+      <AnimationLabContent />
+    </NativeSwarmProvider>
   );
 }

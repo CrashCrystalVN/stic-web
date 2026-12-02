@@ -9,8 +9,8 @@ import { useLang } from "@/context/LangContext";
 import { translations as T } from "@/lib/i18n";
 
 const fade = (delay = 0) => ({
-  initial: { y: 12 },
-  animate: { y: 0 },
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
   transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] },
 });
 
@@ -46,10 +46,7 @@ export function HeroSection() {
       <div className="relative z-10 min-h-[85vh] lg:min-h-[92vh] flex flex-col items-center justify-center px-4 pt-28 pb-12 text-center max-w-5xl mx-auto">
         {/* Google Gemini Style Liquid Glass Live Badge */}
         <motion.div {...fade(0.04)} className="mb-6">
-          <div
-            data-swarm-atomic="true"
-            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full liquid-glass-pill shadow-sm hover:scale-[1.02] transition-transform"
-          >
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full liquid-glass-pill shadow-sm hover:scale-[1.02] transition-transform">
             <span className="text-blue-500 dark:text-blue-400 font-bold text-xs animate-pulse">✦</span>
             <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 tracking-wider uppercase">
               {t(T.hero.badge)}
@@ -114,7 +111,6 @@ export function HeroSection() {
           ]).map((s) => (
             <div
               key={s.label}
-              data-swarm-atomic="true"
               className="liquid-glass rounded-2xl py-2.5 sm:py-3 px-2 sm:px-4 transition-transform duration-300 hover:scale-[1.02] text-center"
             >
               <div className="flex items-center justify-center gap-1 sm:gap-1.5">
@@ -129,9 +125,9 @@ export function HeroSection() {
         {/* Scroll hint button inviting scroll into about */}
         <motion.button
           onClick={() => smoothScrollTo("about")}
-          initial={{ y: 6 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.4 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1 }}
           className="mt-8 inline-flex items-center justify-center w-9 h-9 rounded-full liquid-glass text-slate-500 dark:text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors cursor-pointer hover:scale-110"
           aria-label="Scroll to about"
         >

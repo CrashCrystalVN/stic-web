@@ -22,8 +22,8 @@ export function EventsSection() {
         </p>
 
         <motion.div
-          initial={{ y: 28 }}
-          whileInView={{ y: 0 }}
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
           className="p-8 sm:p-10 rounded-2xl bg-white dark:bg-[#111827] border border-slate-100 dark:border-slate-800 accent-glow"

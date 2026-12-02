@@ -14,7 +14,6 @@ import React, {
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 import { createPortal } from "react-dom";
-import { usePathname } from "next/navigation";
 import { Users, Sparkles, ChevronRight, MousePointer2 } from "lucide-react";
 import { useLang } from "@/context/LangContext";
 import {
@@ -57,18 +56,16 @@ export function NativeSwarmProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
   const { lang } = useLang();
 
   const pageRootRef = useRef<HTMLDivElement>(null);
-  const autoTriggeredPathRef = useRef<string | null>(null);
 
   const [mounted, setMounted] = useState(false);
-  const [phase, setPhase] = useState<SwarmPhase>("building");
+  const [phase, setPhase] = useState<SwarmPhase>("idle");
   const [speed, setSpeed] = useState<SwarmSpeed>(1);
   const [tourMode, setTourMode] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [flockEnabled, setFlockEnabled] = useState(true);
+  const [flockEnabled, setFlockEnabled] = useState(false);
   const [runToken, setRunToken] = useState(1);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
@@ -102,28 +99,36 @@ export function NativeSwarmProvider({
     setActiveAgents(count);
   }, []);
 
-  // Mount & auto-launch Swarm Rebuild immediately on website entry (unless ?swarm=0)
+  // Mount & auto-launch Swarm Rebuild strictly within /lab (unless ?swarm=0)
   useIsomorphicLayoutEffect(() => {
     setMounted(true);
+
     const searchParams =
       typeof window !== "undefined"
         ? new URLSearchParams(window.location.search)
         : null;
     if (searchParams?.get("swarm") === "0") {
-      document.documentElement.classList.remove("swarm-rebuilding", "swarm-booting");
-      autoTriggeredPathRef.current = null;
+      document.documentElement.classList.remove(
+        "swarm-rebuilding",
+        "swarm-booting",
+        "swarm-live"
+      );
       setPhase("idle");
+      setFlockEnabled(false);
       return;
     }
+
     setFlockEnabled(true);
-    if (autoTriggeredPathRef.current === null) {
-      autoTriggeredPathRef.current = pathname;
-    } else if (autoTriggeredPathRef.current !== pathname) {
-      autoTriggeredPathRef.current = pathname;
-      setRunToken((n) => n + 1);
-      setPhase("building");
-    }
-  }, [pathname]);
+    setPhase("building");
+
+    return () => {
+      document.documentElement.classList.remove(
+        "swarm-rebuilding",
+        "swarm-booting",
+        "swarm-live"
+      );
+    };
+  }, []);
 
   // Passive Web Audio unlock on first gesture anywhere on the page
   useEffect(() => {
@@ -170,8 +175,6 @@ export function NativeSwarmProvider({
     ]
   );
 
-  const isLab = pathname === "/lab";
-
   return (
     <NativeSwarmContext.Provider value={value}>
       <div
@@ -200,12 +203,12 @@ export function NativeSwarmProvider({
         )}
       </div>
 
-      {/* Global Swarm Flock Cursors (5 teammate Figma cursors following mouse while browsing, desktop-only) */}
+      {/* Global Swarm Flock Cursors (5 teammate Figma cursors following mouse inside /lab, desktop-only) */}
       {mounted && (
         <SwarmFlockCursors active={flockEnabled && phase === "idle"} />
       )}
 
-      {/* Native Site-Wide Launcher Dock (visible when Swarm Rebuild is idle, zero extension needed) */}
+      {/* Native Lab Launcher Dock (visible when Swarm Rebuild is idle on /lab) */}
       {mounted &&
         phase === "idle" &&
         typeof document !== "undefined" &&
@@ -232,7 +235,7 @@ export function NativeSwarmProvider({
               <div className="inline-flex items-center gap-1 p-1 sm:p-1.5 rounded-2xl bg-white/95 dark:bg-slate-950/95 border border-slate-200/90 dark:border-cyan-500/40 shadow-[0_12px_36px_rgba(15,23,42,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] backdrop-blur-xl">
                 {/* Launch full native Swarm Rebuild on current page */}
                 <button
-                  onClick={() => launchRebuild({ scrollTop: !isLab })}
+                  onClick={() => launchRebuild({ scrollTop: true })}
                   title={
                     lang === "vi"
                       ? "Tái dựng trang hiện tại với Swarm Rebuild"

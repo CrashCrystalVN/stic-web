@@ -9,7 +9,6 @@ import { FormPreloader } from "@/components/common/FormPreloader";
 import { ServiceWorkerRegister } from "@/components/common/ServiceWorkerRegister";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { NativeSwarmProvider } from "@/components/swarm/NativeSwarmProvider";
 
 // Tách tải Canvas hoạt ảnh ra khỏi Critical Path LCP
 const ParticleBackground = dynamic(
@@ -140,12 +139,6 @@ export default function RootLayout({
       <body
         className={`${font.variable} font-sans min-h-screen antialiased flex flex-col relative`}
       >
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{if(!location.search.includes('swarm=0')){var c=document.documentElement.classList;c.add('swarm-rebuilding','swarm-booting');}}catch(e){}",
-          }}
-        />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
@@ -156,11 +149,9 @@ export default function RootLayout({
             <div className="hidden md:block pointer-events-none fixed inset-0 z-0 overflow-hidden">
               <ParticleBackground />
             </div>
-            <NativeSwarmProvider>
-              <Navbar />
-              <MainWrapper>{children}</MainWrapper>
-              <Footer />
-            </NativeSwarmProvider>
+            <Navbar />
+            <MainWrapper>{children}</MainWrapper>
+            <Footer />
             {/* Tự động tải trước Google Form ngầm trong thời gian rảnh của máy */}
             <FormPreloader />
             {/* Bộ tăng tốc Service Worker lưu cache cục bộ thiết bị 0ms cho 1000+ VU */}

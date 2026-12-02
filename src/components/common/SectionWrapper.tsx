@@ -15,9 +15,11 @@ interface SectionWrapperProps {
 
 const defaultVariants: Variants = {
   hidden: {
+    opacity: 0,
     y: 28,
   },
   visible: {
+    opacity: 1,
     y: 0,
     transition: {
       duration: 0.85,
@@ -55,7 +57,7 @@ export function SectionWrapper({
           },
         },
       }}
-      className={cn("relative py-20 md:py-28 overflow-hidden section-cv-auto", className)}
+      className={cn("relative py-20 md:py-28 overflow-hidden", className)}
     >
       {children}
     </motion.section>

@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { LangToggle } from "@/components/common/LangToggle";
 import { useLang } from "@/context/LangContext";
 import { translations as T } from "@/lib/i18n";
-import { ArrowRight, ArrowDown, Sparkles, Menu, Users, FlaskConical } from "lucide-react";
+import { ArrowRight, ArrowDown, Sparkles, Menu, Users } from "lucide-react";
 import { TableOfContentsDrawer } from "./TableOfContentsDrawer";
 
 export function Navbar() {
@@ -18,7 +18,6 @@ export function Navbar() {
   const pathname = usePathname();
   const isJoin = pathname === "/join";
   const isMember = pathname === "/member";
-  const isLab = pathname === "/lab";
   const isHome = pathname === "/";
 
   const [activeSection, setActiveSection] = useState(isHome ? "hero" : "");
@@ -151,9 +150,9 @@ export function Navbar() {
 
   return (
     <motion.header
-      initial={{ y: -12 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ y: -20, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "fixed top-0 left-0 right-0 z-40 transition-all duration-300 px-3 sm:px-6",
         isScrolled ? "py-2.5 sm:py-3" : "py-3.5 sm:py-4"
@@ -161,7 +160,6 @@ export function Navbar() {
     >
       {/* High-Contrast Liquid Glass Pill: Nền kính mờ khúc xạ sang trọng + chữ đen tương phản cao */}
       <div
-        data-swarm-atomic="true"
         className={cn(
           "max-w-6xl mx-auto px-3 sm:px-4 lg:px-5 transition-all duration-300 rounded-full",
           "bg-white/95 dark:bg-[#0c121e]/95 max-md:backdrop-blur-none md:backdrop-blur-md md:backdrop-saturate-[160%]",
@@ -175,7 +173,6 @@ export function Navbar() {
           {/* Left: Official STIC Logo & Name */}
           <Link
             href={isHome ? "#hero" : "/"}
-            data-swarm-atomic="true"
             onClick={(e) => {
               if (isHome) {
                 e.preventDefault();
@@ -263,21 +260,6 @@ export function Navbar() {
           <div className="flex items-center gap-1 sm:gap-1.5 xl:gap-2 shrink-0">
             <LangToggle />
             <ThemeToggle />
-
-            {/* Swarm Rebuild / Lab Link */}
-            <Link
-              href="/lab"
-              title={lang === "vi" ? "Mở STIC Lab & Swarm Rebuild" : "Open STIC Lab & Swarm Rebuild"}
-              className={cn(
-                "hidden sm:inline-flex items-center justify-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-full text-xs font-bold leading-none whitespace-nowrap transition-all cursor-pointer select-none",
-                isLab
-                  ? "bg-cyan-600 dark:bg-cyan-500 text-white shadow-md shadow-cyan-500/25 border border-cyan-500/30"
-                  : "bg-slate-100/90 dark:bg-white/10 text-slate-800 dark:text-slate-200 hover:text-cyan-600 dark:hover:text-cyan-300 hover:bg-slate-200/90 dark:hover:bg-white/15 border border-slate-200/90 dark:border-white/10 hover:scale-[1.03]"
-              )}
-            >
-              <FlaskConical className="w-3.5 h-3.5 shrink-0" />
-              <span className="leading-none pt-px">Lab</span>
-            </Link>
 
             {/* Thành viên (Members) Page Link - Styled as a distinct route pill, just like apply */}
             <Link
