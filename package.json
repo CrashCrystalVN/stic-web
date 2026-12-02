@@ -7,10 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "db:studio": "prisma studio",
-    "db:push": "prisma db push",
-    "db:generate": "prisma generate",
-    "db:seed": "node prisma/seed.js"
+    "verify:no-fake": "node scripts/ci/verify-no-fake-data.mjs",
+    "verify:env": "node scripts/ci/verify-env.mjs",
+    "verify:rules": "node scripts/ci/verify-firestore-rules.mjs",
+    "verify:out": "node scripts/ci/verify-build-output.mjs --dir=out --target=firebase --base-path=",
+    "verify:ci": "npm run verify:no-fake && npm run verify:env && npm run verify:rules && npx tsc --noEmit && npm run lint -- --max-warnings=0",
+    "smoke:live": "node scripts/ci/smoke-check-live.mjs"
   },
   "dependencies": {
     "@dataconnect/generated": "file:src/dataconnect-generated",

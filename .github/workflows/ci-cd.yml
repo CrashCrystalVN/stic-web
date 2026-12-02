@@ -1,0 +1,209 @@
+name: Objective CI/CD (Integrity, Dual Build, Deploy & Live Smoke)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gate-1-integrity:
+    name: "Gate 1: Integrity, Env, Types, Lint & Rules"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit source for forbidden mock/fake data
+        run: npm run verify:no-fake
+
+      - name: Validate real Firebase production environment variables
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY || vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID || vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID || vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || vars.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
+        run: npm run verify:env
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: ESLint check (zero warnings)
+        run: npm run lint -- --max-warnings=0
+
+      - name: Verify Firestore Security Rules invariants
+        run: npm run verify:rules
+
+  gate-2-build-audit:
+    name: "Gate 2: Dual Static Build & Artifact Audit"
+    needs: gate-1-integrity
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Firebase Hosting static export
+        env:
+          NEXT_PUBLIC_SITE_URL: https://stic.web.app
+          NEXT_PUBLIC_BASE_PATH: ""
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY || vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID || vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID || vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || vars.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
+          NEXT_PUBLIC_GSHEETS_WEBHOOK_URL: ${{ secrets.NEXT_PUBLIC_GSHEETS_WEBHOOK_URL || vars.NEXT_PUBLIC_GSHEETS_WEBHOOK_URL }}
+        run: |
+          rm -rf .next out out-firebase
+          npm run build
+          node scripts/ci/verify-build-output.mjs --dir=out --target=firebase --base-path=
+          mv out out-firebase
+
+      - name: Build GitHub Pages static export
+        env:
+          NEXT_PUBLIC_SITE_URL: https://crashcrystalvn.github.io/stic-web
+          NEXT_PUBLIC_BASE_PATH: /stic-web
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY || vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID || vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID || vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || vars.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
+          NEXT_PUBLIC_GSHEETS_WEBHOOK_URL: ${{ secrets.NEXT_PUBLIC_GSHEETS_WEBHOOK_URL || vars.NEXT_PUBLIC_GSHEETS_WEBHOOK_URL }}
+        run: |
+          rm -rf .next out out-gh-pages
+          npm run build
+          node scripts/ci/verify-build-output.mjs --dir=out --target=gh-pages --base-path=/stic-web
+          mv out out-gh-pages
+
+      - name: Upload verified Firebase artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-firebase
+          path: out-firebase
+          retention-days: 3
+
+      - name: Upload verified GitHub Pages artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-gh-pages
+          path: out-gh-pages
+          retention-days: 3
+
+  deploy-gh-pages:
+    name: "Gate 3A: Deploy GitHub Pages (gh-pages branch)"
+    needs: gate-2-build-audit
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified GitHub Pages artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: out-gh-pages
+          path: out-gh-pages
+
+      - name: Publish verified build to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out-gh-pages
+          publish_branch: gh-pages
+          force_orphan: true
+          enable_jekyll: false
+          commit_message: "deploy(gh-pages): ${{ github.sha }}"
+
+  deploy-firebase:
+    name: "Gate 3B: Deploy Firebase Hosting & Firestore Rules"
+    needs: gate-2-build-audit
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Require Firebase service account secret (no fake green skip)
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STIC_A2244 }}
+        run: |
+          if [ -z "$FIREBASE_SA" ]; then
+            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_STIC_A2244 secret. Configure it in GitHub Repo Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Download verified Firebase artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: out-firebase
+          path: out
+
+      - name: Deploy Firebase Hosting and Firestore Rules
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STIC_A2244 }}
+        run: |
+          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          npx -y firebase-tools@latest deploy --only hosting,firestore:rules --project stic-a2244
+
+      - name: Cleanup temporary service account credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-sa.json"
+
+  gate-4-live-smoke:
+    name: "Gate 4: Post-Deploy Live HTTP & SHA Smoke Check"
+    needs: [deploy-gh-pages, deploy-firebase]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify live HTTP status, CSP headers, and gitSha parity
+        run: node scripts/ci/smoke-check-live.mjs --wait --expected-sha=${{ github.sha }} --targets=firebase,gh-pages

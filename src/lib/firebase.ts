@@ -4,8 +4,19 @@ import { getFirestore } from "firebase/firestore";
 import { getDataConnect, connectDataConnectEmulator } from "firebase/data-connect";
 import { connectorConfig } from "@dataconnect/generated";
 
-const defaultAuthDomain =
-  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "stic-a2244.firebaseapp.com";
+const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim() || "";
+const defaultAuthDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim() || "";
+const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim() || "";
+const storageBucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET?.trim() || "";
+const messagingSenderId = process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID?.trim() || "";
+const appId = process.env.NEXT_PUBLIC_FIREBASE_APP_ID?.trim() || "";
+const measurementId = process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID?.trim() || "";
+
+if (!apiKey || !defaultAuthDomain || !projectId || !storageBucket || !messagingSenderId || !appId) {
+  throw new Error(
+    "Missing required NEXT_PUBLIC_FIREBASE_* environment variables. Configure real Firebase project credentials before building or running."
+  );
+}
 
 const resolvedAuthDomain =
   typeof window !== "undefined" &&
@@ -15,13 +26,13 @@ const resolvedAuthDomain =
     : defaultAuthDomain;
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyMockKeyForDevOnly_stic_web_gen1",
+  apiKey,
   authDomain: resolvedAuthDomain,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "stic-a2244",
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "stic-a2244.appspot.com",
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "123456789012",
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:123456789012:web:mockappidsticwebgen1",
-  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || "G-TSK7Z4R0KM",
+  projectId,
+  storageBucket,
+  messagingSenderId,
+  appId,
+  measurementId: measurementId || undefined,
 };
 
 export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
