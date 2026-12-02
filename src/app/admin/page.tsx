@@ -4,8 +4,10 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   GoogleAuthProvider,
   User,
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from "firebase/auth";
 import {
@@ -208,19 +210,20 @@ function mapAuthError(err: unknown): string {
     typeof err === "object" && err !== null && "code" in err
       ? String((err as { code?: unknown }).code)
       : "";
+  const suffix = code ? ` [${code}]` : "";
   if (code === "auth/popup-closed-by-user") {
-    return "Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất.";
+    return `Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất.${suffix}`;
   }
   if (code === "auth/popup-blocked") {
-    return "Trình duyệt đang chặn popup đăng nhập. Hãy cho phép popup và thử lại.";
+    return `Trình duyệt đang chặn popup đăng nhập. Hãy thử nút đăng nhập chuyển trang bên dưới.${suffix}`;
   }
   if (code === "auth/unauthorized-domain") {
-    return "Tên miền hiện tại chưa được cấp phép OAuth trong Firebase Console.";
+    return `Tên miền hiện tại chưa được cấp phép OAuth trong Firebase Console.${suffix}`;
   }
   if (code === "auth/operation-not-allowed") {
-    return "Google Sign-In chưa được bật trong Firebase Authentication.";
+    return `Google Sign-In chưa được bật trong Firebase Authentication.${suffix}`;
   }
-  return err instanceof Error ? err.message : "Đăng nhập Google thất bại.";
+  return `${err instanceof Error ? err.message : "Đăng nhập Google thất bại."}${suffix}`;
 }
 
 export default function AdminPage() {
@@ -240,6 +243,9 @@ export default function AdminPage() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
+    void getRedirectResult(auth).catch((err) => {
+      setAuthError(mapAuthError(err));
+    });
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
@@ -298,12 +304,42 @@ export default function AdminPage() {
     }
   }, [authReady, loadCollection, user]);
 
-  const handleGoogleSignIn = async () => {
-    setAuthError(null);
+  const createGoogleProvider = () => {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
+    return provider;
+  };
+
+  const handleGoogleSignIn = async () => {
+    setAuthError(null);
+    const provider = createGoogleProvider();
     try {
       await signInWithPopup(auth, provider);
+    } catch (err) {
+      const code =
+        typeof err === "object" && err !== null && "code" in err
+          ? String((err as { code?: unknown }).code)
+          : "";
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/operation-not-supported-in-this-environment"
+      ) {
+        try {
+          await signInWithRedirect(auth, provider);
+          return;
+        } catch (redirectErr) {
+          setAuthError(mapAuthError(redirectErr));
+          return;
+        }
+      }
+      setAuthError(mapAuthError(err));
+    }
+  };
+
+  const handleGoogleRedirectSignIn = async () => {
+    setAuthError(null);
+    try {
+      await signInWithRedirect(auth, createGoogleProvider());
     } catch (err) {
       setAuthError(mapAuthError(err));
     }
@@ -479,6 +515,14 @@ export default function AdminPage() {
           >
             <LogIn className="w-4 h-4" />
             Đăng nhập với Google
+          </button>
+
+          <button
+            type="button"
+            onClick={handleGoogleRedirectSignIn}
+            className="w-full mt-2.5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-xs transition-colors"
+          >
+            Hoặc đăng nhập chuyển trang (nếu bị chặn popup)
           </button>
         </div>
       )}

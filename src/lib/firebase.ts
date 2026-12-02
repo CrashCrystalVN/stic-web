@@ -4,9 +4,19 @@ import { getFirestore } from "firebase/firestore";
 import { getDataConnect, connectDataConnectEmulator } from "firebase/data-connect";
 import { connectorConfig } from "@dataconnect/generated";
 
+const defaultAuthDomain =
+  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "stic-a2244.firebaseapp.com";
+
+const resolvedAuthDomain =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "stic.web.app" ||
+    window.location.hostname === "stic-a2244.web.app")
+    ? window.location.hostname
+    : defaultAuthDomain;
+
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyMockKeyForDevOnly_stic_web_gen1",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "stic-a2244.firebaseapp.com",
+  authDomain: resolvedAuthDomain,
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "stic-a2244",
   storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "stic-a2244.appspot.com",
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "123456789012",
