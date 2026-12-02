@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Cookie, ChevronDown, ChevronUp, ShieldCheck, X } from "lucide-react";
+import { Cookie, Globe, Laptop, ShieldCheck, X } from "lucide-react";
 import { useLang } from "@/context/LangContext";
 import {
   CONSENT_STORAGE_KEY,
@@ -38,7 +38,6 @@ export function VisitorTracker() {
   const { resolvedTheme } = useTheme();
   const [consent, setConsent] = useState<TelemetryConsentState>("unset");
   const [isBannerOpen, setIsBannerOpen] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
   const [ready, setReady] = useState(false);
   const promptGpsRef = useRef(false);
 
@@ -125,7 +124,6 @@ export function VisitorTracker() {
     }
     setConsent(choice);
     setIsBannerOpen(false);
-    setShowDetails(false);
   };
 
   if (!ready || !isBannerOpen) {
@@ -135,77 +133,121 @@ export function VisitorTracker() {
   return (
     <div
       role="dialog"
+      aria-modal="true"
       aria-label={lang === "vi" ? "Đồng ý Cookie và thu thập thông tin" : "Cookie and Data Collection Consent"}
-      className="fixed bottom-3 left-3 right-3 sm:left-5 sm:right-auto sm:max-w-md z-50 rounded-2xl bg-white/95 dark:bg-[#0f172a]/95 border border-slate-200/90 dark:border-white/15 shadow-2xl shadow-slate-900/15 dark:shadow-black/60 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-md"
     >
-      <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/70 border border-blue-200/70 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
-          <Cookie className="w-4 h-4" />
+      <div className="w-[90vw] h-[90vh] flex flex-col justify-between rounded-3xl bg-white/95 dark:bg-[#0f172a]/95 border border-slate-200/90 dark:border-white/15 shadow-2xl shadow-slate-950/30 dark:shadow-black/80 overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-4 px-6 sm:px-10 py-5 sm:py-6 border-b border-slate-200/80 dark:border-slate-800/80">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-950/70 border border-blue-200/70 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <Cookie className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <span>{lang === "vi" ? "Cookie & Quyền thu thập thông tin" : "Cookies & Data Collection"}</span>
+                <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0" />
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {lang === "vi"
+                  ? "STIC Web · Minh bạch quyền riêng tư & bảo mật truy cập"
+                  : "STIC Web · Privacy & Security Transparency"}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleChoice("denied")}
+            aria-label={lang === "vi" ? "Đóng và từ chối" : "Close and decline"}
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-              <span>{lang === "vi" ? "Cookie & Quyền thu thập thông tin" : "Cookies & Data Collection"}</span>
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-6 sm:px-10 py-6 sm:py-8 flex flex-col justify-center gap-6">
+          <div className="max-w-3xl space-y-2">
+            <p className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200 font-medium">
+              {lang === "vi"
+                ? "Bấm \"Chấp nhận Cookie\" để cấp quyền cho STIC sử dụng Cookie (Google Analytics), ghi nhận IP, vị trí địa lý (bao gồm tọa độ/địa chỉ GPS nếu bạn cho phép quyền Vị trí của trình duyệt) và thông số thiết bị nhằm phục vụ bảo mật & thống kê."
+                : "Click \"Accept Cookies\" to allow STIC to use Cookies (Google Analytics) and log your IP, location (including GPS coordinates/address if you grant browser Location permission), and device/browser telemetry for security & analytics."}
             </p>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              {lang === "vi"
+                ? "Mọi dữ liệu kỹ thuật được bảo vệ bởi Firestore Security Rules và chỉ tài khoản Quản trị viên (Admin) được xác thực mới có thể xem."
+                : "All technical logs are protected by Firestore Security Rules and strictly restricted to verified Administrators."}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 space-y-2">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                {lang === "vi" ? "1. Cookie thiết yếu" : "1. Essential Cookies"}
+              </h3>
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {lang === "vi"
+                  ? "Lưu tùy chọn ngôn ngữ (VI/EN), giao diện sáng/tối, bộ đếm lượt truy cập và lựa chọn cookie của bạn."
+                  : "Stores your language preference (VI/EN), dark/light theme, visit counter, and consent status."}
+              </p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 space-y-2">
+              <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                <Globe className="w-4 h-4" />
+              </div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                {lang === "vi" ? "2. Mạng, IP & Vị trí" : "2. Network, IP & Location"}
+              </h3>
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {lang === "vi"
+                  ? "Địa chỉ IP (IPv4/IPv6), thành phố/mã bưu chính, nhà mạng (ISP/ASN), tốc độ kết nối, và tọa độ/địa chỉ GPS nếu bạn cho phép quyền Vị trí của trình duyệt."
+                  : "Public IP (IPv4/IPv6), city/postal code, ISP/ASN, connection speed, plus GPS coordinates/address if you allow browser Location access."}
+              </p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 space-y-2">
+              <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <Laptop className="w-4 h-4" />
+              </div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                {lang === "vi" ? "3. Thiết bị & GA4" : "3. Device & GA4"}
+              </h3>
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {lang === "vi"
+                  ? "Hệ điều hành & phiên bản, dòng máy, CPU/RAM/GPU, tình trạng pin, màn hình/HDR, trình duyệt, thời gian tải trang & Google Analytics."
+                  : "OS & version, device model, CPU/RAM/GPU, battery level, screen/HDR, browser hints, page timing & Google Analytics."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="px-6 sm:px-10 py-5 sm:py-6 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-950/40 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {lang === "vi"
+              ? "Bạn có thể thay đổi lại bất kỳ lúc nào tại mục Cài đặt Cookie ở chân trang."
+              : "You can change your preference anytime via Cookie Settings in the footer."}
+          </p>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => handleChoice("denied")}
-              aria-label={lang === "vi" ? "Đóng và từ chối" : "Close and decline"}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer"
+              className="px-5 py-3 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              {lang === "vi" ? "Chỉ dùng thiết yếu" : "Essential Only"}
             </button>
-          </div>
-
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
-            {lang === "vi"
-              ? "Bấm \"Chấp nhận Cookie\" để cấp quyền cho STIC sử dụng Cookie (Google Analytics) và lưu lại IP, vùng địa lý, thiết bị/trình duyệt theo chuẩn Google nhằm bảo mật & thống kê."
-              : "Click \"Accept Cookies\" to allow STIC to use Cookies (Google Analytics) and log your IP, coarse region, and device/browser telemetry per Google standards for security & analytics."}
-          </p>
-
-          {/* Expandable details */}
-          <button
-            type="button"
-            onClick={() => setShowDetails((prev) => !prev)}
-            className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-          >
-            <span>{lang === "vi" ? "Chi tiết dữ liệu thu thập" : "What we collect"}</span>
-            {showDetails ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-          </button>
-
-          {showDetails && (
-            <div className="mt-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-[10px] leading-relaxed text-slate-600 dark:text-slate-300 space-y-1">
-              <p>
-                • <strong>{lang === "vi" ? "Cookie thiết yếu:" : "Essential:"}</strong>{" "}
-                {lang === "vi" ? "Lưu ngôn ngữ, giao diện sáng/tối, số lần truy cập và lựa chọn cookie." : "Theme, language, visit count, and consent preference."}
-              </p>
-              <p>
-                • <strong>{lang === "vi" ? "Mạng, IP & Vị trí:" : "Network, IP & Location:"}</strong>{" "}
-                {lang === "vi" ? "IP (v4/v6), thành phố/mã bưu chính, nhà mạng (ISP/ASN), tốc độ mạng, và tọa độ/địa chỉ GPS nếu bạn cho phép quyền Vị trí của trình duyệt." : "Public IP (v4/v6), city/postal code, ISP/ASN, connection speed, plus GPS coordinates/address if you grant browser Location permission."}
-              </p>
-              <p>
-                • <strong>{lang === "vi" ? "Thiết bị & Google Analytics:" : "Device & GA4:"}</strong>{" "}
-                {lang === "vi" ? "Hệ điều hành & phiên bản, dòng máy, CPU/RAM/GPU, pin, màn hình/HDR, trình duyệt, thời gian tải trang (chỉ Admin xem được)." : "OS & version, device model, CPU/RAM/GPU, battery, screen/HDR, browser, page load timing (admin-only)."}
-              </p>
-            </div>
-          )}
-
-          <div className="mt-3 flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => handleChoice("granted")}
-              className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shadow-sm shadow-blue-600/20 transition-colors cursor-pointer"
+              className="px-7 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-lg shadow-blue-600/25 transition-colors cursor-pointer"
             >
               {lang === "vi" ? "Chấp nhận Cookie" : "Accept Cookies"}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleChoice("denied")}
-              className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
-            >
-              {lang === "vi" ? "Chỉ dùng thiết yếu" : "Essential Only"}
             </button>
           </div>
         </div>
