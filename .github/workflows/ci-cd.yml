@@ -183,7 +183,7 @@ jobs:
         run: |
           printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
-          npx -y firebase-tools@latest deploy --only hosting,firestore:rules --project stic-a2244
+          npx -y firebase-tools@latest deploy --only hosting,firestore:rules --project stic-a2244 --non-interactive
 
       - name: Cleanup temporary service account credentials
         if: always()
