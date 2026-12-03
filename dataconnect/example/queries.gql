@@ -2,8 +2,8 @@
 # STIC CLUB - QUERIES (FIREBASE SQL CONNECT)
 # ========================================================
 
-# 1. Danh sách đơn nộp tuyển sinh (Public hoặc Admin)
-query ListRegistrations @auth(level: PUBLIC, insecureReason: "Publicly accessible registration list for dashboard.") {
+# 1. Danh sách đơn nộp tuyển sinh (Khóa công khai — chỉ truy cập nội bộ qua Admin SDK)
+query ListRegistrations @auth(level: NO_ACCESS) {
   registrations(orderBy: [{ createdAt: DESC }]) {
     id
     fullName
@@ -23,8 +23,8 @@ query ListRegistrations @auth(level: PUBLIC, insecureReason: "Publicly accessibl
   }
 }
 
-# 2. Chi tiết 1 đơn nộp theo ID
-query GetRegistrationById($id: UUID!) @auth(level: PUBLIC, insecureReason: "Lookup registration by ID.") {
+# 2. Chi tiết 1 đơn nộp theo ID (Khóa công khai)
+query GetRegistrationById($id: UUID!) @auth(level: NO_ACCESS) {
   registration(id: $id) {
     id
     fullName

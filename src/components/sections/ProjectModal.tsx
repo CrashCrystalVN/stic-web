@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Layers, Tag, Rocket, CheckCircle2, Sparkles, Compass } from "lucide-react";
 import { smoothScrollTo } from "@/lib/utils";
@@ -17,6 +18,7 @@ interface ProjectModalProps {
 
 export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
   const { t, lang } = useLang();
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -76,7 +78,7 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
 
   const handleJoinProject = () => {
     onClose();
-    window.location.href = "/join";
+    router.push("/join");
   };
 
   if (!mounted || !isOpen || !project) return null;

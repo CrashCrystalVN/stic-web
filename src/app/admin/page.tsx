@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   GoogleAuthProvider,
   User,
@@ -39,7 +39,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { auth, db } from "@/lib/firebase";
+import { getFirebaseAuth, getFirebaseDb } from "@/lib/firebase";
 
 type CollectionTab = "visitorLogs" | "registrations";
 type QuickFilter = "all" | "withIp" | "mobile" | "desktop" | "bot";
@@ -167,11 +167,16 @@ function formatLocalTime(isoOrUnknown: unknown): string {
 }
 
 function escapeCsvCell(value: unknown): string {
-  const text = asString(value);
-  if (/[",\r\n]/.test(text)) {
-    return `"${text.replace(/"/g, '""')}"`;
+  const raw = asString(value);
+  const trimmedStart = raw.replace(/^[\s]+/, "");
+  const safeText =
+    trimmedStart.length > 0 && /^[=+\-@\t\r]/.test(trimmedStart)
+      ? `'${raw}`
+      : raw;
+  if (/[",\r\n]/.test(safeText)) {
+    return `"${safeText.replace(/"/g, '""')}"`;
   }
-  return text;
+  return safeText;
 }
 
 function buildCsv(rows: JsonDoc[], priorityColumns: string[]): string {
@@ -210,7 +215,7 @@ function triggerDownload(content: string, filename: string, mimeType: string) {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function mapAuthError(err: unknown): string {
@@ -249,8 +254,10 @@ export default function AdminPage() {
   const [quickFilter, setQuickFilter] = useState<QuickFilter>("all");
   const [selectedDoc, setSelectedDoc] = useState<JsonDoc | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
+    const auth = getFirebaseAuth();
     void getRedirectResult(auth).catch((err) => {
       setAuthError(mapAuthError(err));
     });
@@ -263,6 +270,7 @@ export default function AdminPage() {
 
   const loadCollection = useCallback(async () => {
     if (!user) return;
+    const reqId = ++requestIdRef.current;
     setLoading(true);
     setFetchError(null);
     setSelectedDoc(null);
@@ -270,25 +278,28 @@ export default function AdminPage() {
     const orderField = activeTab === "visitorLogs" ? "visitedAt" : "createdAt";
 
     try {
+      const db = getFirebaseDb();
       const q = query(
         collection(db, activeTab),
         orderBy(orderField, "desc"),
         limit(fetchLimit)
       );
       const snap = await getDocs(q);
+      if (reqId !== requestIdRef.current) return;
       const normalized: JsonDoc[] = snap.docs.map((docSnap) => {
         const data = serializeValue(docSnap.data()) as Record<string, unknown>;
-        return { id: docSnap.id, ...data };
+        return { ...data, id: docSnap.id };
       });
       setRows(normalized);
     } catch (err) {
+      if (reqId !== requestIdRef.current) return;
       const code =
         typeof err === "object" && err !== null && "code" in err
           ? String((err as { code?: unknown }).code)
           : "";
       if (code === "permission-denied") {
         setFetchError(
-          `Tài khoản ${user.email || "(không rõ email)"} chưa nằm trong danh sách Admin của Firestore (clbstic@gmail.com, crashcrystalvn@gmail.com).`
+          `Tài khoản ${user.email || "(không rõ email)"} chưa được cấp quyền Admin trong Firestore Rules.`
         );
       } else {
         setFetchError(
@@ -299,7 +310,9 @@ export default function AdminPage() {
       }
       setRows([]);
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [activeTab, fetchLimit, user]);
 
@@ -320,6 +333,7 @@ export default function AdminPage() {
 
   const handleGoogleSignIn = async () => {
     setAuthError(null);
+    const auth = getFirebaseAuth();
     const provider = createGoogleProvider();
     try {
       await signInWithPopup(auth, provider);
@@ -347,7 +361,7 @@ export default function AdminPage() {
   const handleGoogleRedirectSignIn = async () => {
     setAuthError(null);
     try {
-      await signInWithRedirect(auth, createGoogleProvider());
+      await signInWithRedirect(getFirebaseAuth(), createGoogleProvider());
     } catch (err) {
       setAuthError(mapAuthError(err));
     }
@@ -357,7 +371,7 @@ export default function AdminPage() {
     setAuthError(null);
     setFetchError(null);
     setSelectedDoc(null);
-    await signOut(auth);
+    await signOut(getFirebaseAuth());
   };
 
   const filteredRows = useMemo(() => {

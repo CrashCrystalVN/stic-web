@@ -61,6 +61,7 @@ async function fetchTimed(url) {
   const res = await fetch(url, {
     redirect: "follow",
     cache: "no-store",
+    signal: AbortSignal.timeout(15000),
     headers: { "User-Agent": "STIC-Objective-SmokeCheck/1.0" },
   });
   const text = await res.text();
@@ -128,7 +129,7 @@ async function run() {
     if (!manifestResult.ok) failed += 1;
 
     // 2. Active routes must return HTTP 200
-    const activeRoutes = ["/", "/join", "/member", "/admin"];
+    const activeRoutes = ["/", "/join", "/member", "/admin", "/privacy"];
     for (const route of activeRoutes) {
       const suffix = route !== "/" && cfg.trailingSlash ? `${route}/` : route;
       const url = `${cfg.baseUrl}${suffix}`;

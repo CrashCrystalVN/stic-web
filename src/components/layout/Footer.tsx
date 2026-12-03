@@ -96,7 +96,13 @@ export function Footer() {
         {/* Bottom */}
         <div className="mt-10 pt-6 border-t border-slate-100 dark:border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400 dark:text-slate-600">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
-            <p>© {currentYear} {t({ vi: "CLB KHKT STIC", en: "STIC S&T Club" })} · {t(T.footer.copy)}</p>
+            <p suppressHydrationWarning>© {currentYear} {t({ vi: "CLB KHKT STIC", en: "STIC S&T Club" })} · {t(T.footer.copy)}</p>
+            <Link
+              href="/privacy"
+              className="hover:text-blue-600 dark:hover:text-blue-400 underline underline-offset-2 transition-colors"
+            >
+              {t({ vi: "Chính sách Quyền riêng tư", en: "Privacy Policy" })}
+            </Link>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("stic:open-cookie-banner"))}

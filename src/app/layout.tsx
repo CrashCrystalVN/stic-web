@@ -7,9 +7,13 @@ import { LangProvider } from "@/context/LangContext";
 import { MainWrapper } from "@/components/common/MainWrapper";
 import { FormPreloader } from "@/components/common/FormPreloader";
 import { ServiceWorkerRegister } from "@/components/common/ServiceWorkerRegister";
-import { VisitorTracker } from "@/components/common/VisitorTracker";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+
+const VisitorTracker = dynamic(
+  () => import("@/components/common/VisitorTracker").then((mod) => mod.VisitorTracker),
+  { ssr: false }
+);
 
 // Tách tải Canvas hoạt ảnh ra khỏi Critical Path LCP
 const ParticleBackground = dynamic(
@@ -115,8 +119,6 @@ export default function RootLayout({
       <head>
         {/* Packet Prioritization: Nạp tài nguyên quan trọng LCP và DNS sớm nhất */}
         <meta httpEquiv="x-dns-prefetch-control" content="on" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://docs.google.com" />
         <link rel="preconnect" href="https://docs.google.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://ssl.gstatic.com" />

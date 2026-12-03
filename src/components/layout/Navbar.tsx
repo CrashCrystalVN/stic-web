@@ -15,7 +15,8 @@ import { TableOfContentsDrawer } from "./TableOfContentsDrawer";
 
 export function Navbar() {
   const { t, lang } = useLang();
-  const pathname = usePathname();
+  const rawPathname = usePathname() || "/";
+  const pathname = rawPathname.replace(/\/+$/, "") || "/";
   const isJoin = pathname === "/join";
   const isMember = pathname === "/member";
   const isHome = pathname === "/";

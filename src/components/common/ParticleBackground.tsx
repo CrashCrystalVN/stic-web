@@ -106,9 +106,10 @@ export function ParticleBackground({ className = "" }: { className?: string }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia && !window.matchMedia("(min-width: 768px)").matches) return;
 
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !canvas.parentElement || canvas.parentElement.clientWidth === 0) return;
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 

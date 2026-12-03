@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Cookie, Globe, Laptop, ShieldCheck, X } from "lucide-react";
@@ -40,6 +41,16 @@ export function VisitorTracker() {
   const [isBannerOpen, setIsBannerOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const promptGpsRef = useRef(false);
+  const langRef = useRef(lang);
+  const themeRef = useRef(resolvedTheme);
+
+  useEffect(() => {
+    langRef.current = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    themeRef.current = resolvedTheme;
+  }, [resolvedTheme]);
 
   // Read saved cookie/storage consent preference (and respect Do-Not-Track on first visit)
   useEffect(() => {
@@ -82,14 +93,13 @@ export function VisitorTracker() {
 
     let timerId: ReturnType<typeof setTimeout> | null = null;
     let idleId: number | null = null;
-
     const shouldPromptGps = promptGpsRef.current;
-    promptGpsRef.current = false;
 
     const runTelemetry = () => {
       timerId = setTimeout(() => {
+        promptGpsRef.current = false;
         void syncFirebaseAnalytics("granted", pathname);
-        void logConsentedVisitor(pathname, lang, resolvedTheme, {
+        void logConsentedVisitor(pathname, langRef.current, themeRef.current, {
           promptGps: shouldPromptGps,
         });
       }, shouldPromptGps ? 0 : 250);
@@ -112,9 +122,21 @@ export function VisitorTracker() {
         win.cancelIdleCallback(idleId);
       }
     };
-  }, [ready, consent, pathname, lang, resolvedTheme]);
+  }, [ready, consent, pathname]);
 
-  const handleChoice = (choice: "granted" | "denied") => {
+  const clearTelemetryStorage = useCallback(() => {
+    try {
+      localStorage.removeItem("stic_telemetry_visit_meta_v1");
+      sessionStorage.removeItem("stic_telemetry_geo_v1");
+      sessionStorage.removeItem("stic_telemetry_gps_v1");
+      sessionStorage.removeItem("stic_telemetry_paths_v1");
+      sessionStorage.removeItem("stic_telemetry_session_v1");
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleChoice = useCallback((choice: "granted" | "denied") => {
     promptGpsRef.current = choice === "granted";
     writeCookieConsent(choice);
     try {
@@ -122,9 +144,28 @@ export function VisitorTracker() {
     } catch {
       // ignore storage errors
     }
+    if (choice === "denied") {
+      clearTelemetryStorage();
+    }
     setConsent(choice);
     setIsBannerOpen(false);
-  };
+  }, [clearTelemetryStorage]);
+
+  useEffect(() => {
+    if (!ready || !isBannerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        handleChoice("denied");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [ready, isBannerOpen, handleChoice]);
 
   if (!ready || !isBannerOpen) {
     return null;
@@ -137,7 +178,7 @@ export function VisitorTracker() {
       aria-label={lang === "vi" ? "Đồng ý Cookie và thu thập thông tin" : "Cookie and Data Collection Consent"}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-md"
     >
-      <div className="w-[90vw] h-[90vh] flex flex-col justify-between rounded-3xl bg-white/95 dark:bg-[#0f172a]/95 border border-slate-200/90 dark:border-white/15 shadow-2xl shadow-slate-950/30 dark:shadow-black/80 overflow-hidden">
+      <div className="w-[90vw] max-h-[90dvh] h-[90dvh] flex flex-col justify-between rounded-3xl bg-white/95 dark:bg-[#0f172a]/95 border border-slate-200/90 dark:border-white/15 shadow-2xl shadow-slate-950/30 dark:shadow-black/80 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between gap-4 px-6 sm:px-10 py-5 sm:py-6 border-b border-slate-200/80 dark:border-slate-800/80">
           <div className="flex items-center gap-3.5">
@@ -168,7 +209,8 @@ export function VisitorTracker() {
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-6 sm:px-10 py-6 sm:py-8 flex flex-col justify-center gap-6">
+        <div className="flex-1 overflow-y-auto px-6 sm:px-10 py-6 sm:py-8 flex flex-col">
+          <div className="my-auto flex flex-col gap-6">
           <div className="max-w-3xl space-y-2">
             <p className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200 font-medium">
               {lang === "vi"
@@ -225,14 +267,23 @@ export function VisitorTracker() {
               </p>
             </div>
           </div>
+          </div>
         </div>
 
         {/* Footer Actions */}
         <div className="px-6 sm:px-10 py-5 sm:py-6 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-950/40 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             {lang === "vi"
-              ? "Bạn có thể thay đổi lại bất kỳ lúc nào tại mục Cài đặt Cookie ở chân trang."
-              : "You can change your preference anytime via Cookie Settings in the footer."}
+              ? "Bạn có thể thay đổi lại tại Cài đặt Cookie ở chân trang. Xem "
+              : "You can change this anytime via Cookie Settings in the footer. Read our "}
+            <Link
+              href="/privacy"
+              onClick={() => setIsBannerOpen(false)}
+              className="font-semibold text-blue-600 dark:text-blue-400 underline underline-offset-2"
+            >
+              {lang === "vi" ? "Chính sách Quyền riêng tư" : "Privacy Policy"}
+            </Link>
+            .
           </p>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
             <button

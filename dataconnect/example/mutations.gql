@@ -33,11 +33,11 @@ mutation CreateRegistration(
   })
 }
 
-# 2. Cập nhật trạng thái duyệt đơn (Pending, Reviewing, Accepted, Rejected)
+# 2. Cập nhật trạng thái duyệt đơn (Khóa công khai — chỉ Admin SDK)
 mutation UpdateRegistrationStatus(
   $id: UUID!
   $status: String!
-) @auth(level: PUBLIC, insecureReason: "Update registration status.") {
+) @auth(level: NO_ACCESS) {
   registration_update(
     id: $id
     data: {
@@ -47,14 +47,14 @@ mutation UpdateRegistrationStatus(
   )
 }
 
-# 3. Thêm mới dự án KHKT
+# 3. Thêm mới dự án KHKT (Khóa công khai — chỉ Admin SDK)
 mutation CreateClubProject(
   $title: String!
   $category: String!
   $description: String!
   $stage: String!
   $progress: Int!
-) @auth(level: PUBLIC, insecureReason: "Add new project.") {
+) @auth(level: NO_ACCESS) {
   clubProject_insert(data: {
     title: $title
     category: $category

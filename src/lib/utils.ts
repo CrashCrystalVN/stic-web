@@ -45,8 +45,11 @@ export function smoothScrollTo(targetId: string, customDuration?: number) {
 
   const element = document.getElementById(cleanId);
   if (!element) {
-    if (window.location.pathname !== "/") {
-      window.location.href = `/#${cleanId}`;
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+    const normalizedPath = window.location.pathname.replace(/\/+$/, "") || "/";
+    const homePath = basePath || "/";
+    if (normalizedPath !== homePath) {
+      window.location.href = `${basePath}/#${cleanId}`;
     }
     return;
   }
@@ -62,6 +65,18 @@ export function smoothScrollTo(targetId: string, customDuration?: number) {
   const elementRect = element.getBoundingClientRect();
   const targetY = Math.max(0, elementRect.top + startY - headerOffset);
   const distance = targetY - startY;
+
+  if (
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    window.scrollTo(0, targetY);
+    if (cleanId === "application-form" || cleanId === "join") {
+      highlightElement(element);
+      focusFirstInput();
+    }
+    return;
+  }
 
   // Nếu khoảng cách đã rất nhỏ (< 4px), không cần cuộn
   if (Math.abs(distance) < 4) {

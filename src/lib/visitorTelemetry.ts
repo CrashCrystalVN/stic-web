@@ -1,6 +1,6 @@
 "use client";
 
-import { app, db } from "@/lib/firebase";
+import { getFirebaseApp, getFirebaseDb } from "@/lib/firebase";
 
 export type TelemetryConsentState = "granted" | "denied" | "unset";
 
@@ -12,6 +12,7 @@ const LOGGED_PATHS_KEY = "stic_telemetry_paths_v1";
 const VISIT_META_KEY = "stic_telemetry_visit_meta_v1";
 const MAX_LOGS_PER_SESSION = 15;
 const GSHEETS_WEBHOOK_URL = process.env.NEXT_PUBLIC_GSHEETS_WEBHOOK_URL || "";
+const inFlightPaths = new Set<string>();
 
 interface GeoSnapshot {
   ip: string;
@@ -495,7 +496,7 @@ export async function syncFirebaseAnalytics(consent: TelemetryConsentState, path
     });
 
     if (granted) {
-      const analytics = getAnalytics(app);
+      const analytics = getAnalytics(getFirebaseApp());
       logEvent(analytics, "page_view", {
         page_path: path,
         page_title: document.title,
@@ -543,7 +544,8 @@ export async function logConsentedVisitor(
   if (typeof window === "undefined") return;
 
   const normalizedPath = clampStr(path || window.location.pathname || "/", 500) || "/";
-  if (shouldSkipRouteLog(normalizedPath)) return;
+  if (inFlightPaths.has(normalizedPath) || shouldSkipRouteLog(normalizedPath)) return;
+  inFlightPaths.add(normalizedPath);
 
   try {
     const nav = navigator as NavigatorWithExtras;
@@ -741,7 +743,7 @@ export async function logConsentedVisitor(
       }
     }
 
-    await addDoc(collection(db, "visitorLogs"), payload);
+    await addDoc(collection(getFirebaseDb(), "visitorLogs"), payload);
     markRouteLogged(normalizedPath);
 
     if (GSHEETS_WEBHOOK_URL) {
@@ -759,5 +761,7 @@ export async function logConsentedVisitor(
     }
   } catch {
     // Silent non-blocking failure so visitor UX is never impacted
+  } finally {
+    inFlightPaths.delete(normalizedPath);
   }
 }

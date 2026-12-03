@@ -7,6 +7,8 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+permissions: {}
+
 concurrency:
   group: ci-cd-${{ github.ref }}
   cancel-in-progress: false
@@ -181,6 +183,7 @@ jobs:
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STIC_A2244 }}
         run: |
+          umask 077
           printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
           npx -y firebase-tools@latest deploy --only hosting,firestore:rules --project stic-a2244 --non-interactive

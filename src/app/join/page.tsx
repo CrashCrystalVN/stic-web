@@ -76,9 +76,10 @@ export default function JoinPage() {
         {/* Banner Dang Ky Tuyen Quan GEN 1.0 */}
         <div className="relative w-full aspect-[16/9] rounded-3xl overflow-hidden border border-blue-100 dark:border-white/10 shadow-xl shadow-blue-500/10 mb-10">
           <Image
-            src="/banner.jpg?v=2"
-            alt="STIC GEN 1.0 Recruitment Banner"
+            src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/banner.jpg?v=2`}
+            alt={lang === "vi" ? "Banner tuyển thành viên STIC GEN 1.0" : "STIC GEN 1.0 Recruitment Banner"}
             fill
+            sizes="(max-width: 1024px) 100vw, 896px"
             className="object-cover"
             priority
           />

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { Lang } from "@/lib/i18n";
 
 interface LangContextValue {
@@ -18,9 +18,10 @@ const LangContext = createContext<LangContextValue>({
 });
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
-  // Mặc định ngôn ngữ Tiếng Anh (English) theo yêu cầu
   const [lang, setLang] = useState<Lang>("en");
   const [contentVisible, setContentVisible] = useState(true);
+  const fadeOutTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fadeInTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     try {
@@ -36,12 +37,26 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = lang;
+    }
+  }, [lang]);
+
+  useEffect(() => {
+    return () => {
+      if (fadeOutTimerRef.current) clearTimeout(fadeOutTimerRef.current);
+      if (fadeInTimerRef.current) clearTimeout(fadeInTimerRef.current);
+    };
+  }, []);
+
   const toggle = useCallback(() => {
-    // Step 1: fade OUT (250ms)
+    if (fadeOutTimerRef.current) clearTimeout(fadeOutTimerRef.current);
+    if (fadeInTimerRef.current) clearTimeout(fadeInTimerRef.current);
+
     setContentVisible(false);
 
-    // Step 2: switch language at the middle of transition
-    setTimeout(() => {
+    fadeOutTimerRef.current = setTimeout(() => {
       setLang((prev) => {
         const next: Lang = prev === "vi" ? "en" : "vi";
         try {
@@ -52,8 +67,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
 
-      // Step 3: fade IN
-      setTimeout(() => {
+      fadeInTimerRef.current = setTimeout(() => {
         setContentVisible(true);
       }, 50);
     }, 280);
@@ -64,8 +78,13 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     [lang]
   );
 
+  const value = useMemo(
+    () => ({ lang, toggle, t, contentVisible }),
+    [lang, toggle, t, contentVisible]
+  );
+
   return (
-    <LangContext.Provider value={{ lang, toggle, t, contentVisible }}>
+    <LangContext.Provider value={value}>
       {children}
     </LangContext.Provider>
   );

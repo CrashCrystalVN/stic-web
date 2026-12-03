@@ -70,9 +70,10 @@ export default function AboutPage() {
       <section className="max-w-4xl mx-auto px-4 sm:px-6 mb-16">
         <div className="relative w-full aspect-[16/9] rounded-3xl overflow-hidden border border-blue-100 dark:border-white/10 shadow-xl shadow-blue-500/10">
           <Image
-            src="/banner.jpg?v=2"
+            src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/banner.jpg?v=2`}
             alt={lang === "vi" ? "CLB KHKT STIC Banner" : "STIC Club Banner"}
             fill
+            sizes="(max-width: 1024px) 100vw, 896px"
             className="object-cover"
             priority
           />

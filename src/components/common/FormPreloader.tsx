@@ -10,7 +10,8 @@ import { usePathname, useRouter } from "next/navigation";
  * để chuyển trang tức thì mà không tải ngầm iframe Google Form gây lag Main Thread.
  */
 export function FormPreloader() {
-  const pathname = usePathname();
+  const rawPathname = usePathname() || "/";
+  const pathname = rawPathname.replace(/\/+$/, "") || "/";
   const router = useRouter();
 
   useEffect(() => {

@@ -11,6 +11,14 @@ except ImportError:
     print("Vui lòng cài openpyxl: pip install openpyxl")
     sys.exit(1)
 
+def _sanitize_excel_cell(val):
+    if isinstance(val, str):
+        stripped = val.lstrip()
+        if stripped and stripped[0] in ("=", "+", "-", "@", "\t", "\r"):
+            return f"'{val}"
+    return val
+
+
 def export_candidates_report(candidates_data=None):
     """
     Tạo báo cáo danh sách ứng viên đăng ký GEN 1.0 xuất thẳng ra file Excel.
@@ -113,7 +121,7 @@ def export_candidates_report(candidates_data=None):
                 cand.get("status", "Chờ duyệt")
             ]
             for c_idx, val in enumerate(row_vals, 1):
-                cell = ws.cell(row=r_idx, column=c_idx, value=val)
+                cell = ws.cell(row=r_idx, column=c_idx, value=_sanitize_excel_cell(val))
                 cell.font = font_normal
                 cell.border = border_all
                 if r_idx % 2 == 1:

@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Send, Home, Compass, Layers, Rocket, Calendar, Users, ExternalLink } from "lucide-react";
 import { useLang } from "@/context/LangContext";
@@ -18,15 +19,16 @@ interface Props {
 
 export function TableOfContentsDrawer({ isOpen, onClose, onNavigate }: Props) {
   const { t, lang } = useLang();
+  const router = useRouter();
   const items = T.toc.items;
 
   const handleItemClick = (id: string) => {
     if (id === "join") {
       onClose();
-      window.location.href = "/join";
+      router.push("/join");
     } else if (id === "member") {
       onClose();
-      window.location.href = "/member";
+      router.push("/member");
     } else {
       onNavigate(id);
     }

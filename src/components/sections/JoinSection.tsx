@@ -290,7 +290,7 @@ export function JoinSection({ embedded = false }: { embedded?: boolean }) {
   const validate = (): boolean => {
     const errs: FieldErrors = {};
 
-    if (!form.fullName.trim()) errs.fullName = "REQUIRED_NAME";
+    if (form.fullName.trim().length < 2) errs.fullName = "REQUIRED_NAME";
     if (!form.grade.trim()) errs.grade = "REQUIRED_GRADE";
     if (!form.phone.trim()) {
       errs.phone = "REQUIRED_PHONE";
@@ -299,12 +299,12 @@ export function JoinSection({ embedded = false }: { embedded?: boolean }) {
     }
     if (!form.email.trim()) {
       errs.email = "REQUIRED_EMAIL";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+    } else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(form.email.trim())) {
       errs.email = "INVALID_EMAIL";
     }
     if (!form.facebook.trim()) errs.facebook = "REQUIRED_FACEBOOK";
-    if (!form.reason.trim()) errs.reason = "REQUIRED_REASON";
-    if (!form.ideaExecution.trim()) errs.ideaExecution = "REQUIRED_IDEA";
+    if (form.reason.trim().length < 5) errs.reason = "REQUIRED_REASON";
+    if (form.ideaExecution.trim().length < 5) errs.ideaExecution = "REQUIRED_IDEA";
 
     setErrors(errs);
 
@@ -389,20 +389,21 @@ export function JoinSection({ embedded = false }: { embedded?: boolean }) {
       const url = generatePrefilledUrl(form);
       setPrefillUrl(url);
 
-      // 1. Lưu bản sao vào LocalStorage máy người dùng để tra cứu tức thì
+      // 1. Lưu mốc thời gian nộp cục bộ (không lưu PII lên localStorage)
       try {
-        localStorage.setItem("stic_last_registration", JSON.stringify({
-          submittedAt: new Date().toISOString(),
-          ...form
-        }));
+        localStorage.setItem(
+          "stic_last_registration",
+          JSON.stringify({ submittedAt: new Date().toISOString() })
+        );
       } catch {
         // ignore storage errors
       }
 
-      // 2. Lưu trực tiếp vào Cloud Firestore Database (Bảo đảm 100% không mất đơn)
+      // 2. Lưu trực tiếp vào Cloud Firestore Database (bắt buộc thành công trước khi báo hoàn tất)
       try {
         const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
-        const { db } = await import("@/lib/firebase");
+        const { getFirebaseDb } = await import("@/lib/firebase");
+        const db = getFirebaseDb();
         await addDoc(collection(db, "registrations"), {
           fullName: form.fullName.trim(),
           grade: form.grade.trim(),
@@ -420,8 +421,14 @@ export function JoinSection({ embedded = false }: { embedded?: boolean }) {
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
-      } catch (dbErr) {
-        console.warn("Firestore background sync note:", dbErr);
+      } catch {
+        setShowConfirm(false);
+        setServerError(
+          lang === "vi"
+            ? "Không thể gửi đơn lên hệ thống lúc này. Vui lòng kiểm tra lại thông tin (họ tên >= 2 ký tự, lý do & ý tưởng >= 5 ký tự, email ASCII hợp lệ) hoặc thử lại sau."
+            : "Could not submit your application right now. Please verify your inputs (name >= 2 chars, reason & idea >= 5 chars, valid ASCII email) and try again."
+        );
+        return;
       }
 
       setShowConfirm(false);
@@ -1075,10 +1082,13 @@ export function JoinSection({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           {/* Privacy Note */}
-          <p className="text-center text-[11px] text-slate-400 dark:text-slate-500">
+          <p className="text-center text-[11px] text-slate-500 dark:text-slate-400">
             {lang === "vi"
-              ? "🔒 Thông tin của bạn được bảo mật tuyệt đối và đồng bộ trực tiếp tới Ban chủ nhiệm CLB KHKT STIC."
-              : "🔒 Your information is confidential and synchronized directly to the STIC Leadership Board."}
+              ? "🔒 Thông tin của bạn được bảo mật và chỉ Ban chủ nhiệm CLB KHKT STIC tiếp nhận. "
+              : "🔒 Your information is protected and accessible only to the STIC Leadership Board. "}
+            <a href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/privacy`} className="underline hover:text-blue-600 dark:hover:text-blue-400">
+              {lang === "vi" ? "Chính sách Quyền riêng tư" : "Privacy Policy"}
+            </a>
           </p>
         </div>
       </section>

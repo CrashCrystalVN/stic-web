@@ -67,7 +67,7 @@ for (const file of requiredFiles) {
   }
 }
 
-const requiredRoutes = ["about", "events", "join", "member", "projects", "admin"];
+const requiredRoutes = ["about", "events", "join", "member", "projects", "admin", "privacy"];
 for (const route of requiredRoutes) {
   if (!routeExists(outDir, route)) {
     errors.push(`Missing required route export: /${route}`);
@@ -82,13 +82,14 @@ for (const route of forbiddenRoutes) {
   }
 }
 
-// 3. BasePath check in index.html
+// 3. BasePath check in index.html (anchored to href/src attribute)
 const indexHtmlPath = path.join(outDir, "index.html");
 if (fs.existsSync(indexHtmlPath)) {
   const indexHtml = fs.readFileSync(indexHtmlPath, "utf8");
-  const expectedAssetPrefix = `${basePath}/_next/static/`;
-  if (!indexHtml.includes(expectedAssetPrefix)) {
-    errors.push(`index.html does not contain expected asset prefix '${expectedAssetPrefix}'`);
+  const escapedBasePath = basePath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const assetPrefixRegex = new RegExp(`(?:href|src)="${escapedBasePath}/_next/static/`);
+  if (!assetPrefixRegex.test(indexHtml)) {
+    errors.push(`index.html does not contain expected anchored asset prefix '${basePath}/_next/static/'`);
   }
   if (!/<title>[^<]+<\/title>/i.test(indexHtml)) {
     errors.push("index.html is missing a non-empty <title> tag");
