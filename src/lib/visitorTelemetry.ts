@@ -282,7 +282,7 @@ async function getVisitorGeo(): Promise<GeoSnapshot> {
     // fallback below
   }
 
-  if (geo.ip === "unavailable" || !geo.city || !geo.postalCode) {
+  if (geo.ip === "unavailable") {
     try {
       const res = await fetchWithTimeout("https://ipapi.co/json/", 3500);
       if (res.ok) {

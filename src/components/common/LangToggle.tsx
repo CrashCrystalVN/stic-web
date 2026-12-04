@@ -19,7 +19,7 @@ export function LangToggle() {
   return (
     <button
       onClick={toggle}
-      className="relative flex items-center p-0.5 w-16 h-8 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-inner cursor-pointer focus:outline-none select-none transition-colors"
+      className="relative flex items-center p-0.5 w-16 h-8 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-inner cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 select-none transition-colors"
       title={lang === "en" ? "Switch to Vietnamese (Tiếng Việt)" : "Chuyển sang Tiếng Anh (English)"}
       aria-label="Toggle language"
     >

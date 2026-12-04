@@ -93,6 +93,7 @@ export function VisitorTracker() {
 
     let timerId: ReturnType<typeof setTimeout> | null = null;
     let idleId: number | null = null;
+    let loadHandler: (() => void) | null = null;
     const shouldPromptGps = promptGpsRef.current;
 
     const runTelemetry = () => {
@@ -110,13 +111,25 @@ export function VisitorTracker() {
       cancelIdleCallback?: (id: number) => void;
     };
 
-    if (typeof win.requestIdleCallback === "function") {
-      idleId = win.requestIdleCallback(runTelemetry, { timeout: 2500 });
+    const scheduleTelemetry = () => {
+      if (shouldPromptGps) {
+        runTelemetry();
+      } else if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(runTelemetry, { timeout: 2500 });
+      } else {
+        runTelemetry();
+      }
+    };
+
+    if (shouldPromptGps || document.readyState === "complete") {
+      scheduleTelemetry();
     } else {
-      runTelemetry();
+      loadHandler = () => scheduleTelemetry();
+      window.addEventListener("load", loadHandler, { once: true });
     }
 
     return () => {
+      if (loadHandler) window.removeEventListener("load", loadHandler);
       if (timerId) clearTimeout(timerId);
       if (idleId !== null && typeof win.cancelIdleCallback === "function") {
         win.cancelIdleCallback(idleId);

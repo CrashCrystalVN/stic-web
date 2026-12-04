@@ -23,7 +23,6 @@ const ParticleBackground = dynamic(
 
 const font = Plus_Jakarta_Sans({
   subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-sans",
   display: "swap",
   preload: true,
@@ -125,7 +124,6 @@ export default function RootLayout({
         <link rel="preconnect" href="https://ssl.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://lh3.googleusercontent.com" />
         <link rel="preconnect" href="https://lh3.googleusercontent.com" crossOrigin="anonymous" />
-        <link rel="preload" as="image" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/logo.png`} fetchPriority="high" />
 
         {/* Zalo & In-App Browser Specific OpenGraph Fallbacks */}
         <meta property="og:image:secure_url" content={`${siteUrl}/banner.jpg?v=2`} />

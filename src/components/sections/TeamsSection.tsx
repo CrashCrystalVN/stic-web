@@ -97,8 +97,16 @@ export function TeamsSection() {
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ delay: index * 0.08, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -4 }}
+                role="button"
+                tabIndex={0}
                 onClick={() => handleOpenTeamProject(team)}
-                className="group p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-100 dark:border-slate-800 hover:border-blue-400/50 dark:hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300 cursor-pointer flex flex-col justify-between"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleOpenTeamProject(team);
+                  }
+                }}
+                className="group p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-100 dark:border-slate-800 hover:border-blue-400/50 dark:hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300 cursor-pointer flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
               >
                 <div>
                   <div className="flex items-start justify-between mb-4">

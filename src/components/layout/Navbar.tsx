@@ -180,7 +180,7 @@ export function Navbar() {
                 scrollToSection("hero");
               }
             }}
-            className="flex items-center gap-2.5 group focus-visible:outline-none select-none shrink-0"
+            className="flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 rounded-full select-none shrink-0"
             title={!isHome ? (lang === "vi" ? "Về trang chủ" : "Back to Home") : "STIC"}
           >
             {/* Official STIC Circular Emblem */}

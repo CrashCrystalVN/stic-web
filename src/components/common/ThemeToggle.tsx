@@ -20,7 +20,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="relative flex items-center justify-center w-8 h-8 rounded-xl text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-amber-400 hover:bg-blue-50 dark:hover:bg-slate-800 transition-all cursor-pointer focus:outline-none overflow-hidden"
+      className="relative flex items-center justify-center w-8 h-8 rounded-xl text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-amber-400 hover:bg-blue-50 dark:hover:bg-slate-800 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 overflow-hidden"
       title={isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
       aria-label="Chuyển đổi giao diện"
     >

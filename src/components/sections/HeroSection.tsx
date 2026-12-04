@@ -2,17 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { smoothScrollTo } from "@/lib/utils";
 import { useLang } from "@/context/LangContext";
 import { translations as T } from "@/lib/i18n";
-
-const fade = (delay = 0) => ({
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] },
-});
 
 export function HeroSection() {
   const { t } = useLang();
@@ -45,7 +38,7 @@ export function HeroSection() {
           ======================================================== */}
       <div className="relative z-10 min-h-[85vh] lg:min-h-[92vh] flex flex-col items-center justify-center px-4 pt-28 pb-12 text-center max-w-5xl mx-auto">
         {/* Google Gemini Style Liquid Glass Live Badge */}
-        <motion.div {...fade(0.04)} className="mb-6">
+        <div className="mb-6">
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full liquid-glass-pill shadow-sm hover:scale-[1.02] transition-transform">
             <span className="text-blue-500 dark:text-blue-400 font-bold text-xs animate-pulse">✦</span>
             <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 tracking-wider uppercase">
@@ -56,31 +49,28 @@ export function HeroSection() {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-gradient-to-r from-blue-500 to-purple-500 animate-gradient-flow" />
             </span>
           </div>
-        </motion.div>
+        </div>
 
         {/* Heading with Google Gemini Aurora Gradient */}
-        <motion.h1
-          {...fade(0.1)}
-          className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12] max-w-4xl drop-shadow-sm px-2"
-        >
+        <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12] max-w-4xl drop-shadow-sm px-2">
           {t(T.hero.heading1)}<br />{t(T.hero.heading2)}{" "}
           <span className="gradient-text gradient-text-home">STIC</span>
-        </motion.h1>
+        </h1>
 
         {/* Subtitle Tagline */}
-        <motion.p {...fade(0.14)} className="mt-3 sm:mt-4 text-[10px] sm:text-xs text-slate-600 dark:text-slate-400 tracking-[0.2em] sm:tracking-[0.25em] uppercase font-semibold">
+        <p className="mt-3 sm:mt-4 text-[10px] sm:text-xs text-slate-600 dark:text-slate-400 tracking-[0.2em] sm:tracking-[0.25em] uppercase font-semibold">
           {t(T.hero.tagline)}
-        </motion.p>
+        </p>
 
         {/* Description */}
-        <motion.p {...fade(0.18)} className="mt-5 sm:mt-6 text-sm sm:text-lg text-slate-700 dark:text-slate-300 max-w-xl leading-relaxed font-normal px-2">
+        <p className="mt-5 sm:mt-6 text-sm sm:text-lg text-slate-700 dark:text-slate-300 max-w-xl leading-relaxed font-normal px-2">
           {t(T.hero.desc)}{" "}
           <span className="text-slate-900 dark:text-white font-semibold">{t(T.hero.descBold)}</span>
           {t(T.hero.descEnd)}
-        </motion.p>
+        </p>
 
         {/* Google Gemini Style Liquid Glass CTA Buttons */}
-        <motion.div {...fade(0.24)} className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto max-w-xs sm:max-w-none">
+        <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto max-w-xs sm:max-w-none">
           {/* Primary Gemini Gradient Button (Navigates to /join subpage) */}
           <Link
             href="/join"
@@ -97,13 +87,10 @@ export function HeroSection() {
           >
             <span>{t(T.hero.cta2)}</span>
           </button>
-        </motion.div>
+        </div>
 
         {/* Quick Highlights / Stats Grid: 3 cột gọn gàng trên cả mobile & desktop */}
-        <motion.div
-          {...fade(0.3)}
-          className="w-full max-w-lg sm:max-w-2xl grid grid-cols-3 gap-2 sm:gap-3 mt-8 sm:mt-10 px-2"
-        >
+        <div className="w-full max-w-lg sm:max-w-2xl grid grid-cols-3 gap-2 sm:gap-3 mt-8 sm:mt-10 px-2">
           {([
             { value: t(T.hero.stat1v), label: t(T.hero.stat1l), icon: "✦" },
             { value: t(T.hero.stat2v), label: t(T.hero.stat2l), icon: "⚡" },
@@ -120,19 +107,16 @@ export function HeroSection() {
               <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 font-medium truncate">{s.label}</p>
             </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Scroll hint button inviting scroll into about */}
-        <motion.button
+        <button
           onClick={() => smoothScrollTo("about")}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="mt-8 inline-flex items-center justify-center w-9 h-9 rounded-full liquid-glass text-slate-500 dark:text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors cursor-pointer hover:scale-110"
+          className="mt-8 inline-flex items-center justify-center w-9 h-9 rounded-full liquid-glass text-slate-500 dark:text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors cursor-pointer hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           aria-label="Scroll to about"
         >
           <ArrowRight className="w-4 h-4 rotate-90" />
-        </motion.button>
+        </button>
       </div>
     </section>
   );
