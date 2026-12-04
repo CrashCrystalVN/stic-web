@@ -1,15 +1,27 @@
 import React from "react";
+import dynamic from "next/dynamic";
 import { HeroSection } from "@/components/sections/HeroSection";
-import { AboutSection } from "@/components/sections/AboutSection";
-import { StatsSection } from "@/components/sections/StatsSection";
-import { TeamsSection } from "@/components/sections/TeamsSection";
-import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { EventsSection } from "@/components/sections/EventsSection";
+
+const AboutSection = dynamic(() =>
+  import("@/components/sections/AboutSection").then((mod) => mod.AboutSection)
+);
+const StatsSection = dynamic(() =>
+  import("@/components/sections/StatsSection").then((mod) => mod.StatsSection)
+);
+const TeamsSection = dynamic(() =>
+  import("@/components/sections/TeamsSection").then((mod) => mod.TeamsSection)
+);
+const ProjectsSection = dynamic(() =>
+  import("@/components/sections/ProjectsSection").then((mod) => mod.ProjectsSection)
+);
+const EventsSection = dynamic(() =>
+  import("@/components/sections/EventsSection").then((mod) => mod.EventsSection)
+);
 
 export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen">
-      {/* 1. Trang chủ (Hero) */}
+      {/* 1. Trang chủ (Hero) - Static import for instant LCP */}
       <HeroSection />
 
       {/* 2. Về CLB STIC */}

@@ -129,8 +129,12 @@ export function Navbar() {
     syncScrollState();
 
     let resizeObserver: ResizeObserver | null = null;
+    let observerDebounceId: ReturnType<typeof setTimeout> | null = null;
     if (typeof ResizeObserver !== "undefined") {
-      resizeObserver = new ResizeObserver(updateSectionBounds);
+      resizeObserver = new ResizeObserver(() => {
+        if (observerDebounceId) clearTimeout(observerDebounceId);
+        observerDebounceId = setTimeout(updateSectionBounds, 150);
+      });
       resizeObserver.observe(document.body);
     }
 
@@ -140,6 +144,7 @@ export function Navbar() {
     return () => {
       window.removeEventListener("resize", updateSectionBounds);
       window.removeEventListener("scroll", handleScroll);
+      if (observerDebounceId) clearTimeout(observerDebounceId);
       if (resizeObserver) resizeObserver.disconnect();
       if (rafId !== null) cancelAnimationFrame(rafId);
     };

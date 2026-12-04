@@ -5,9 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 
 /**
  * FormPreloader:
- * Khi người dùng truy cập trang chủ (/) hoặc các trang khác (ngoài /join),
- * component này chỉ tự động prefetch bundle JavaScript của trang `/join` khi trình duyệt rảnh (idle)
- * để chuyển trang tức thì mà không tải ngầm iframe Google Form gây lag Main Thread.
+ * Prefetches `/join` strictly after `window.load` + idle time so initial page open
+ * and animations never compete with background prefetching.
  */
 export function FormPreloader() {
   const rawPathname = usePathname() || "/";
@@ -19,22 +18,21 @@ export function FormPreloader() {
 
     let timerId: ReturnType<typeof setTimeout> | null = null;
     let idleId: number | null = null;
+    let loadHandler: (() => void) | null = null;
 
-    const prefetchJoin = () => {
-      timerId = setTimeout(() => {
-        try {
-          router.prefetch("/join");
-          if (!document.querySelector("link[data-gform-dns]")) {
-            const link = document.createElement("link");
-            link.rel = "dns-prefetch";
-            link.href = "https://docs.google.com";
-            link.setAttribute("data-gform-dns", "true");
-            document.head.appendChild(link);
-          }
-        } catch {
-          // ignore prefetch errors
+    const runPrefetch = () => {
+      try {
+        router.prefetch("/join");
+        if (!document.querySelector("link[data-gform-dns]")) {
+          const link = document.createElement("link");
+          link.rel = "dns-prefetch";
+          link.href = "https://docs.google.com";
+          link.setAttribute("data-gform-dns", "true");
+          document.head.appendChild(link);
         }
-      }, 1000);
+      } catch {
+        // ignore prefetch errors
+      }
     };
 
     const win = window as unknown as {
@@ -42,13 +40,23 @@ export function FormPreloader() {
       cancelIdleCallback?: (id: number) => void;
     };
 
-    if (typeof win.requestIdleCallback === "function") {
-      idleId = win.requestIdleCallback(prefetchJoin, { timeout: 2500 });
+    const scheduleIdle = () => {
+      if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(runPrefetch, { timeout: 3000 });
+      } else {
+        timerId = setTimeout(runPrefetch, 1200);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      scheduleIdle();
     } else {
-      prefetchJoin();
+      loadHandler = () => scheduleIdle();
+      window.addEventListener("load", loadHandler, { once: true });
     }
 
     return () => {
+      if (loadHandler) window.removeEventListener("load", loadHandler);
       if (timerId) clearTimeout(timerId);
       if (idleId !== null && typeof win.cancelIdleCallback === "function") {
         win.cancelIdleCallback(idleId);

@@ -38,7 +38,7 @@ export function HeroSection() {
           ======================================================== */}
       <div className="relative z-10 min-h-[85vh] lg:min-h-[92vh] flex flex-col items-center justify-center px-4 pt-28 pb-12 text-center max-w-5xl mx-auto">
         {/* Google Gemini Style Liquid Glass Live Badge */}
-        <div className="mb-6">
+        <div className="mb-6 hero-enter" style={{ animationDelay: "40ms" }}>
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full liquid-glass-pill shadow-sm hover:scale-[1.02] transition-transform">
             <span className="text-blue-500 dark:text-blue-400 font-bold text-xs animate-pulse">✦</span>
             <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 tracking-wider uppercase">
@@ -52,25 +52,37 @@ export function HeroSection() {
         </div>
 
         {/* Heading with Google Gemini Aurora Gradient */}
-        <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12] max-w-4xl drop-shadow-sm px-2">
+        <h1
+          className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12] max-w-4xl drop-shadow-sm px-2 hero-enter"
+          style={{ animationDelay: "90ms" }}
+        >
           {t(T.hero.heading1)}<br />{t(T.hero.heading2)}{" "}
           <span className="gradient-text gradient-text-home">STIC</span>
         </h1>
 
         {/* Subtitle Tagline */}
-        <p className="mt-3 sm:mt-4 text-[10px] sm:text-xs text-slate-600 dark:text-slate-400 tracking-[0.2em] sm:tracking-[0.25em] uppercase font-semibold">
+        <p
+          className="mt-3 sm:mt-4 text-[10px] sm:text-xs text-slate-600 dark:text-slate-400 tracking-[0.2em] sm:tracking-[0.25em] uppercase font-semibold hero-enter"
+          style={{ animationDelay: "140ms" }}
+        >
           {t(T.hero.tagline)}
         </p>
 
         {/* Description */}
-        <p className="mt-5 sm:mt-6 text-sm sm:text-lg text-slate-700 dark:text-slate-300 max-w-xl leading-relaxed font-normal px-2">
+        <p
+          className="mt-5 sm:mt-6 text-sm sm:text-lg text-slate-700 dark:text-slate-300 max-w-xl leading-relaxed font-normal px-2 hero-enter"
+          style={{ animationDelay: "180ms" }}
+        >
           {t(T.hero.desc)}{" "}
           <span className="text-slate-900 dark:text-white font-semibold">{t(T.hero.descBold)}</span>
           {t(T.hero.descEnd)}
         </p>
 
         {/* Google Gemini Style Liquid Glass CTA Buttons */}
-        <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto max-w-xs sm:max-w-none">
+        <div
+          className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto max-w-xs sm:max-w-none hero-enter"
+          style={{ animationDelay: "230ms" }}
+        >
           {/* Primary Gemini Gradient Button (Navigates to /join subpage) */}
           <Link
             href="/join"
@@ -90,7 +102,10 @@ export function HeroSection() {
         </div>
 
         {/* Quick Highlights / Stats Grid: 3 cột gọn gàng trên cả mobile & desktop */}
-        <div className="w-full max-w-lg sm:max-w-2xl grid grid-cols-3 gap-2 sm:gap-3 mt-8 sm:mt-10 px-2">
+        <div
+          className="w-full max-w-lg sm:max-w-2xl grid grid-cols-3 gap-2 sm:gap-3 mt-8 sm:mt-10 px-2 hero-enter"
+          style={{ animationDelay: "290ms" }}
+        >
           {([
             { value: t(T.hero.stat1v), label: t(T.hero.stat1l), icon: "✦" },
             { value: t(T.hero.stat2v), label: t(T.hero.stat2l), icon: "⚡" },
@@ -112,7 +127,8 @@ export function HeroSection() {
         {/* Scroll hint button inviting scroll into about */}
         <button
           onClick={() => smoothScrollTo("about")}
-          className="mt-8 inline-flex items-center justify-center w-9 h-9 rounded-full liquid-glass text-slate-500 dark:text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors cursor-pointer hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="mt-8 inline-flex items-center justify-center w-9 h-9 rounded-full liquid-glass text-slate-500 dark:text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors cursor-pointer hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 hero-enter"
+          style={{ animationDelay: "420ms" }}
           aria-label="Scroll to about"
         >
           <ArrowRight className="w-4 h-4 rotate-90" />

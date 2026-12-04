@@ -231,13 +231,33 @@ export function ParticleBackground({ className = "" }: { className?: string }) {
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    if (!isPaused) {
-      animationFrameId = requestAnimationFrame(animate);
+
+    let startIdleId: number | null = null;
+    let startTimerId: ReturnType<typeof setTimeout> | null = null;
+    const win = window as unknown as {
+      requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    const startLoop = () => {
+      if (!isPaused && animationFrameId === null) {
+        animationFrameId = requestAnimationFrame(animate);
+      }
+    };
+
+    if (typeof win.requestIdleCallback === "function") {
+      startIdleId = win.requestIdleCallback(startLoop, { timeout: 1500 });
+    } else {
+      startTimerId = setTimeout(startLoop, 120);
     }
 
     return () => {
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (startTimerId) clearTimeout(startTimerId);
+      if (startIdleId !== null && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(startIdleId);
+      }
       if (resizeTimeoutId) clearTimeout(resizeTimeoutId);
       if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
     };
